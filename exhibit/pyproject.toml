@@ -1,0 +1,9 @@
+[project]
+name = "documind-exhibit"
+version = "1.0.0"
+description = "DocuMind — Hybrid BM25 + Dense RAG with EvidenceTrace verification"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

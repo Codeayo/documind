@@ -1,0 +1,420 @@
+@import "tailwindcss";
+
+@layer reset, base, theme, components, utilities;
+
+@layer reset {
+  html, body, h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre, blockquote, dialog {
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body, header, nav, main, section, article, aside, footer, div, p, h1, h2, h3, h4, ul, ol, li, dl, dt, dd, figure, figcaption, pre, code, a, button, span, dialog, form {
+    box-sizing: border-box;
+  }
+}
+
+@layer theme {
+  :root {
+    /* Tier 1: Raw Editorial Light & Dark Tokens */
+    --bg-canvas-light: #faf9f5;
+    --bg-canvas-dark: #0e0e0d;
+
+    --bg-surface-light: #f3f1eb;
+    --bg-surface-dark: #161614;
+
+    --bg-elevated-light: #ffffff;
+    --bg-elevated-dark: #1d1d1b;
+
+    --bg-code-light: #161614;
+    --bg-code-dark: #090908;
+
+    --text-primary-light: #141413;
+    --text-primary-dark: #f2f1ed;
+
+    --text-secondary-light: #4a4945;
+    --text-secondary-dark: #b5b3ad;
+
+    --text-muted-light: #696863;
+    --text-muted-dark: #8e8c85;
+
+    --border-hairline-light: #dedbd2;
+    --border-hairline-dark: #2a2a27;
+
+    --border-strong-light: #8c8980;
+    --border-strong-dark: #575650;
+
+    --accent-primary-light: #1d4ed8;
+    --accent-primary-dark: #60a5fa;
+
+    --accent-subtle-light: #e8eefc;
+    --accent-subtle-dark: #172542;
+
+    --status-ok-light: #15803d;
+    --status-ok-dark: #4ade80;
+
+    /* Default fallback values (Light) */
+    --bg-canvas: var(--bg-canvas-light);
+    --bg-surface: var(--bg-surface-light);
+    --bg-elevated: var(--bg-elevated-light);
+    --bg-code: var(--bg-code-light);
+    --text-primary: var(--text-primary-light);
+    --text-secondary: var(--text-secondary-light);
+    --text-muted: var(--text-muted-light);
+    --border-hairline: var(--border-hairline-light);
+    --border-strong: var(--border-strong-light);
+    --accent-primary: var(--accent-primary-light);
+    --accent-subtle: var(--accent-subtle-light);
+    --status-ok: var(--status-ok-light);
+    --color-scheme: light;
+
+    /* Fallback for browsers without light-dark() support */
+    @media (prefers-color-scheme: dark) {
+      --bg-canvas: var(--bg-canvas-dark);
+      --bg-surface: var(--bg-surface-dark);
+      --bg-elevated: var(--bg-elevated-dark);
+      --bg-code: var(--bg-code-dark);
+      --text-primary: var(--text-primary-dark);
+      --text-secondary: var(--text-secondary-dark);
+      --text-muted: var(--text-muted-dark);
+      --border-hairline: var(--border-hairline-dark);
+      --border-strong: var(--border-strong-dark);
+      --accent-primary: var(--accent-primary-dark);
+      --accent-subtle: var(--accent-subtle-dark);
+      --status-ok: var(--status-ok-dark);
+      --color-scheme: dark;
+    }
+
+    /* Native CSS light-dark() automatic resolution */
+    @supports (color: light-dark(white, black)) {
+      --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+      --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+      --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+      --bg-code: light-dark(var(--bg-code-light), var(--bg-code-dark));
+      --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+      --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+      --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+      --border-hairline: light-dark(var(--border-hairline-light), var(--border-hairline-dark));
+      --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+      --accent-primary: light-dark(var(--accent-primary-light), var(--accent-primary-dark));
+      --accent-subtle: light-dark(var(--accent-subtle-light), var(--accent-subtle-dark));
+      --status-ok: light-dark(var(--status-ok-light), var(--status-ok-dark));
+    }
+
+    /* MANDATORY: Automatically adapt native UI to user system preferences */
+    color-scheme: light dark;
+    accent-color: var(--accent-primary);
+
+    /* Reflect <meta name="color-scheme"> override back into CSS color-scheme and --color-scheme */
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --color-scheme: dark;
+      --bg-canvas: var(--bg-canvas-dark);
+      --bg-surface: var(--bg-surface-dark);
+      --bg-elevated: var(--bg-elevated-dark);
+      --bg-code: var(--bg-code-dark);
+      --text-primary: var(--text-primary-dark);
+      --text-secondary: var(--text-secondary-dark);
+      --text-muted: var(--text-muted-dark);
+      --border-hairline: var(--border-hairline-dark);
+      --border-strong: var(--border-strong-dark);
+      --accent-primary: var(--accent-primary-dark);
+      --accent-subtle: var(--accent-subtle-dark);
+      --status-ok: var(--status-ok-dark);
+    }
+
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --color-scheme: light;
+      --bg-canvas: var(--bg-canvas-light);
+      --bg-surface: var(--bg-surface-light);
+      --bg-elevated: var(--bg-elevated-light);
+      --bg-code: var(--bg-code-light);
+      --text-primary: var(--text-primary-light);
+      --text-secondary: var(--text-secondary-light);
+      --text-muted: var(--text-muted-light);
+      --border-hairline: var(--border-hairline-light);
+      --border-strong: var(--border-strong-light);
+      --accent-primary: var(--accent-primary-light);
+      --accent-subtle: var(--accent-subtle-light);
+      --status-ok: var(--status-ok-light);
+    }
+
+    @media (prefers-contrast: more) {
+      --border-hairline: var(--border-strong);
+      --text-muted: var(--text-primary);
+    }
+
+    @media (forced-colors: active) {
+      --bg-canvas: Canvas;
+      --bg-surface: Canvas;
+      --bg-elevated: Canvas;
+      --text-primary: CanvasText;
+      --text-secondary: CanvasText;
+      --text-muted: GrayText;
+      --border-hairline: CanvasText;
+      --border-strong: CanvasText;
+      --accent-primary: LinkText;
+    }
+
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-serif: "Instrument Serif", "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    text-align: start;
+    -webkit-font-smoothing: antialiased;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    min-block-size: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+    max-inline-size: 68ch;
+    overflow-wrap: break-word;
+  }
+
+  /* High-contrast accessible focus ring */
+  :where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--accent-subtle);
+    color: var(--text-primary);
+  }
+}
+
+@layer components {
+  .editorial-container {
+    max-inline-size: 74rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    border-block-start: 1px solid var(--border-hairline);
+  }
+
+  @media (min-width: 64rem) {
+    .section-grid {
+      grid-template-columns: 16rem 1fr;
+      gap: 3.5rem;
+    }
+  }
+
+  .section-index {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.15rem, 1.5rem + 2.8vw, 4.25rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .section-heading {
+    font-size: clamp(1.4rem, 1.15rem + 1vw, 2.15rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .editorial-card {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .editorial-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.625rem;
+    min-inline-size: 2.625rem;
+    padding-inline: 1.15rem;
+    padding-block: 0.55rem;
+    background-color: var(--text-primary);
+    color: var(--bg-canvas);
+    border: 1px solid var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    opacity: 0.86;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.625rem;
+    min-inline-size: 2.625rem;
+    padding-inline: 1.05rem;
+    padding-block: 0.55rem;
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg-surface);
+    border-color: var(--text-primary);
+  }
+
+  @media (pointer: coarse) {
+    .btn-primary,
+    .btn-secondary,
+    .nav-link-item {
+      min-block-size: 2.75rem;
+      min-inline-size: 2.75rem;
+    }
+  }
+
+  .tech-chip {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.65rem;
+    padding-inline: 0.55rem;
+    padding-block: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .code-surface {
+    color-scheme: dark;
+    accent-color: var(--accent-primary);
+    background-color: var(--bg-code);
+    color: #ededec;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--border-hairline);
+  }
+
+  dialog.editorial-dialog {
+    margin: auto;
+    inline-size: min(92vw, 56rem);
+    max-block-size: 88dvh;
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    padding: 0;
+  }
+
+  dialog.editorial-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(2px);
+  }
+}
+
+@layer utilities {
+  /* Visually hidden utility per modern-web-guidance accessibility guide */
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link:is(:focus-within, :active) {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    background-color: var(--text-primary);
+    color: var(--bg-canvas);
+    font-weight: 600;
+    text-decoration: none;
+    border: 2px solid var(--accent-primary);
+  }
+
+  /* Theme-dependent icon visibility with container style query + fallback */
+  .theme-icon-dark {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-dark {
+      display: inline-flex;
+    }
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-light {
+      display: none;
+    }
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-dark {
+    display: inline-flex;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-light {
+    display: none;
+  }
+
+  @container style(--color-scheme: dark) {
+    .theme-icon-dark {
+      display: inline-flex;
+    }
+    .theme-icon-light {
+      display: none;
+    }
+  }
+}

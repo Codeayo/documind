@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Data & Environment
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+exhibit/data/
+
+# OS
+.DS_Store

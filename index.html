@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var m = document.querySelector('meta[name="color-scheme"]');
+      if (m) {
+        m.content = localStorage.getItem("color-scheme") ?? "light dark";
+      }
+    } catch (e) {}
+  </script>
+  <title>Ayomide Onafowokan (Ayo) | Software Engineer &amp; CS Graduate</title>
+  <meta name="description" content="Personal developer portfolio of Ayomide (Ayo) Onafowokan — Computer Science graduate from Georgia State University (B.S. CS, 3.49 GPA) building hybrid retrieval engines, full-stack web apps, and reliable REST APIs.">
+  <style>
+    @layer reset, base, theme, components, utilities;
+
+    @layer reset {
+      html, body, h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre, blockquote, dialog {
+        margin: 0;
+        padding: 0;
+      }
+
+      html, body, header, nav, main, section, article, aside, footer, div, p, h1, h2, h3, h4, ul, ol, li, dl, dt, dd, figure, figcaption, pre, code, a, button, span, dialog, form {
+        box-sizing: border-box;
+      }
+    }
+
+    @layer theme {
+      :root {
+        --bg-canvas-light: #faf9f5;
+        --bg-canvas-dark: #0e0e0d;
+        --bg-surface-light: #f3f1eb;
+        --bg-surface-dark: #161614;
+        --bg-elevated-light: #ffffff;
+        --bg-elevated-dark: #1d1d1b;
+        --bg-code-light: #161614;
+        --bg-code-dark: #090908;
+        --text-primary-light: #141413;
+        --text-primary-dark: #f2f1ed;
+        --text-secondary-light: #4a4945;
+        --text-secondary-dark: #b5b3ad;
+        --text-muted-light: #696863;
+        --text-muted-dark: #8e8c85;
+        --border-hairline-light: #dedbd2;
+        --border-hairline-dark: #2a2a27;
+        --border-strong-light: #8c8980;
+        --border-strong-dark: #575650;
+        --accent-primary-light: #1d4ed8;
+        --accent-primary-dark: #60a5fa;
+        --accent-subtle-light: #e8eefc;
+        --accent-subtle-dark: #172542;
+        --status-ok-light: #15803d;
+        --status-ok-dark: #4ade80;
+
+        --bg-canvas: var(--bg-canvas-light);
+        --bg-surface: var(--bg-surface-light);
+        --bg-elevated: var(--bg-elevated-light);
+        --bg-code: var(--bg-code-light);
+        --text-primary: var(--text-primary-light);
+        --text-secondary: var(--text-secondary-light);
+        --text-muted: var(--text-muted-light);
+        --border-hairline: var(--border-hairline-light);
+        --border-strong: var(--border-strong-light);
+        --accent-primary: var(--accent-primary-light);
+        --accent-subtle: var(--accent-subtle-light);
+        --status-ok: var(--status-ok-light);
+        --color-scheme: light;
+
+        @media (prefers-color-scheme: dark) {
+          --bg-canvas: var(--bg-canvas-dark);
+          --bg-surface: var(--bg-surface-dark);
+          --bg-elevated: var(--bg-elevated-dark);
+          --bg-code: var(--bg-code-dark);
+          --text-primary: var(--text-primary-dark);
+          --text-secondary: var(--text-secondary-dark);
+          --text-muted: var(--text-muted-dark);
+          --border-hairline: var(--border-hairline-dark);
+          --border-strong: var(--border-strong-dark);
+          --accent-primary: var(--accent-primary-dark);
+          --accent-subtle: var(--accent-subtle-dark);
+          --status-ok: var(--status-ok-dark);
+          --color-scheme: dark;
+        }
+
+        @supports (color: light-dark(white, black)) {
+          --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+          --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+          --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+          --bg-code: light-dark(var(--bg-code-light), var(--bg-code-dark));
+          --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+          --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+          --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+          --border-hairline: light-dark(var(--border-hairline-light), var(--border-hairline-dark));
+          --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+          --accent-primary: light-dark(var(--accent-primary-light), var(--accent-primary-dark));
+          --accent-subtle: light-dark(var(--accent-subtle-light), var(--accent-subtle-dark));
+          --status-ok: light-dark(var(--status-ok-light), var(--status-ok-dark));
+        }
+
+        color-scheme: light dark;
+        accent-color: var(--accent-primary);
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+          --color-scheme: dark;
+          --bg-canvas: var(--bg-canvas-dark);
+          --bg-surface: var(--bg-surface-dark);
+          --bg-elevated: var(--bg-elevated-dark);
+          --bg-code: var(--bg-code-dark);
+          --text-primary: var(--text-primary-dark);
+          --text-secondary: var(--text-secondary-dark);
+          --text-muted: var(--text-muted-dark);
+          --border-hairline: var(--border-hairline-dark);
+          --border-strong: var(--border-strong-dark);
+          --accent-primary: var(--accent-primary-dark);
+          --accent-subtle: var(--accent-subtle-dark);
+          --status-ok: var(--status-ok-dark);
+        }
+
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+          --color-scheme: light;
+          --bg-canvas: var(--bg-canvas-light);
+          --bg-surface: var(--bg-surface-light);
+          --bg-elevated: var(--bg-elevated-light);
+          --bg-code: var(--bg-code-light);
+          --text-primary: var(--text-primary-light);
+          --text-secondary: var(--text-secondary-light);
+          --text-muted: var(--text-muted-light);
+          --border-hairline: var(--border-hairline-light);
+          --border-strong: var(--border-strong-light);
+          --accent-primary: var(--accent-primary-light);
+          --accent-subtle: var(--accent-subtle-light);
+          --status-ok: var(--status-ok-light);
+        }
+
+        @media (prefers-contrast: more) {
+          --border-hairline: var(--border-strong);
+          --text-muted: var(--text-primary);
+        }
+
+        @media (forced-colors: active) {
+          --bg-canvas: Canvas;
+          --bg-surface: Canvas;
+          --bg-elevated: Canvas;
+          --text-primary: CanvasText;
+          --text-secondary: CanvasText;
+          --text-muted: GrayText;
+          --border-hairline: CanvasText;
+          --border-strong: CanvasText;
+          --accent-primary: LinkText;
+        }
+
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-serif: "Instrument Serif", "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+        --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      }
+    }
+
+    @layer base {
+      html {
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        line-height: 1.6;
+        text-align: start;
+        -webkit-font-smoothing: antialiased;
+        @media (prefers-reduced-motion: no-preference) {
+          scroll-behavior: smooth;
+        }
+      }
+
+      body {
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        min-block-size: 100dvh;
+        overflow-x: hidden;
+      }
+
+      h1, h2, h3, h4 {
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      p {
+        text-wrap: pretty;
+        max-inline-size: 68ch;
+        overflow-wrap: break-word;
+      }
+
+      :where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 3px;
+      }
+
+      ::selection {
+        background-color: var(--accent-subtle);
+        color: var(--text-primary);
+      }
+    }
+
+    @layer components {
+      .editorial-container {
+        max-inline-size: 74rem;
+        margin-inline: auto;
+        padding-inline: clamp(1.25rem, 4vw, 3rem);
+      }
+
+      .section-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding-block: clamp(3.5rem, 7vw, 6rem);
+        border-block-start: 1px solid var(--border-hairline);
+      }
+
+      @media (min-width: 64rem) {
+        .section-grid {
+          grid-template-columns: 16rem 1fr;
+          gap: 3.5rem;
+        }
+      }
+
+      .section-index {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.15rem, 1.5rem + 2.8vw, 4.25rem);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+      }
+
+      .section-heading {
+        font-size: clamp(1.4rem, 1.15rem + 1vw, 2.15rem);
+        font-weight: 600;
+        letter-spacing: -0.025em;
+      }
+
+      .editorial-card {
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-hairline);
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .editorial-card:hover {
+        border-color: var(--border-strong);
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-block-size: 2.625rem;
+        min-inline-size: 2.625rem;
+        padding-inline: 1.15rem;
+        padding-block: 0.55rem;
+        background-color: var(--text-primary);
+        color: var(--bg-canvas);
+        border: 1px solid var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity 0.15s ease;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        opacity: 0.86;
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-block-size: 2.625rem;
+        min-inline-size: 2.625rem;
+        padding-inline: 1.05rem;
+        padding-block: 0.55rem;
+        background-color: transparent;
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--bg-surface);
+        border-color: var(--text-primary);
+      }
+
+      @media (pointer: coarse) {
+        .btn-primary,
+        .btn-secondary,
+        .nav-link-item {
+          min-block-size: 2.75rem;
+          min-inline-size: 2.75rem;
+        }
+      }
+
+      .tech-chip {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 1.65rem;
+        padding-inline: 0.55rem;
+        padding-block: 0.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        background-color: var(--bg-surface);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-hairline);
+      }
+
+      .code-surface {
+        color-scheme: dark;
+        accent-color: var(--accent-primary);
+        background-color: var(--bg-code);
+        color: #ededec;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        line-height: 1.65;
+        padding: 1.1rem 1.25rem;
+        overflow-x: auto;
+        border: 1px solid var(--border-hairline);
+      }
+
+      dialog.editorial-dialog {
+        margin: auto;
+        inline-size: min(92vw, 56rem);
+        max-block-size: 88dvh;
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        padding: 0;
+      }
+
+      dialog.editorial-dialog::backdrop {
+        background-color: rgb(0 0 0 / 0.6);
+        backdrop-filter: blur(2px);
+      }
+    }
+
+    @layer utilities {
+      .visually-hidden:where(:not(:focus-within, :active)) {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        white-space: nowrap !important;
+      }
+
+      .skip-link:is(:focus-within, :active) {
+        position: fixed;
+        inset-block-start: 0.75rem;
+        inset-inline-start: 0.75rem;
+        z-index: 100;
+        padding: 0.6rem 1rem;
+        background-color: var(--text-primary);
+        color: var(--bg-canvas);
+        font-weight: 600;
+        text-decoration: none;
+        border: 2px solid var(--accent-primary);
+      }
+
+      .theme-icon-dark {
+        display: none;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-dark {
+          display: inline-flex;
+        }
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-light {
+          display: none;
+        }
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-dark {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-light {
+        display: none;
+      }
+
+      @container style(--color-scheme: dark) {
+        .theme-icon-dark {
+          display: inline-flex;
+        }
+        .theme-icon-light {
+          display: none;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header style="position: sticky; inset-block-start: 0; z-index: 40; background-color: color-mix(in oklab, var(--bg-canvas) 90%, transparent); backdrop-filter: blur(10px); border-block-end: 1px solid var(--border-hairline);">
+    <a href="#main-title" class="skip-link visually-hidden">Skip to main content</a>
+    <div class="editorial-container" style="display: flex; align-items: center; justify-content: space-between; min-block-size: 4rem; gap: 1rem; flex-wrap: wrap; padding-block: 0.5rem;">
+      <a href="#top" style="display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--text-primary); font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.02em;">
+        <span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; min-inline-size: 1.85rem; min-block-size: 1.85rem; border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; background-color: var(--bg-surface);">AO</span>
+        <span>Ayomide Onafowokan</span>
+        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); font-weight: 400;">/ Ayo</span>
+      </a>
+
+      <nav aria-label="Primary" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <ul style="display: flex; align-items: center; gap: 1.15rem; list-style: none; flex-wrap: wrap;">
+          <li><a href="#top" class="nav-link-item" style="display: inline-flex; align-items: center; min-block-size: 1.75rem; font-size: 0.875rem; color: var(--text-secondary); text-decoration: none; font-weight: 500;">Home</a></li>
+          <li><a href="#about" class="nav-link-item" style="display: inline-flex; align-items: center; min-block-size: 1.75rem; font-size: 0.875rem; color: var(--text-secondary); text-decoration: none; font-weight: 500;">About</a></li>
+          <li><a href="#projects" class="nav-link-item" style="display: inline-flex; align-items: center; min-block-size: 1.75rem; font-size: 0.875rem; color: var(--text-secondary); text-decoration: none; font-weight: 500;">Projects</a></li>
+          <li><a href="#skills" class="nav-link-item" style="display: inline-flex; align-items: center; min-block-size: 1.75rem; font-size: 0.875rem; color: var(--text-secondary); text-decoration: none; font-weight: 500;">Skills</a></li>
+          <li><a href="#experience" class="nav-link-item" style="display: inline-flex; align-items: center; min-block-size: 1.75rem; font-size: 0.875rem; color: var(--text-secondary); text-decoration: none; font-weight: 500;">Experience</a></li>
+          <li><a href="#contact" class="nav-link-item" style="display: inline-flex; align-items: center; min-block-size: 1.75rem; font-size: 0.875rem; color: var(--text-secondary); text-decoration: none; font-weight: 500;">Contact</a></li>
+        </ul>
+
+        <div style="display: flex; align-items: center; gap: 0.55rem;">
+          <button type="button" id="open-resume-nav" class="btn-secondary" style="padding-inline: 0.8rem; padding-block: 0.35rem; min-block-size: 2.15rem; font-size: 0.8125rem; font-family: var(--font-mono);">
+            <span>Resume</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+
+          <button type="button" id="theme-toggle-btn" class="btn-secondary" style="padding-inline: 0.65rem; padding-block: 0.35rem; min-block-size: 2.15rem; min-inline-size: 2.15rem; font-size: 0.8125rem;">
+            <span class="theme-icon-light" style="align-items: center; gap: 0.35rem;">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+              <span class="visually-hidden">Switch to dark theme</span>
+            </span>
+            <span class="theme-icon-dark" style="align-items: center; gap: 0.35rem;">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <span class="visually-hidden">Switch to light theme</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <!-- HERO -->
+    <section id="top" aria-labelledby="main-title" style="padding-block-start: clamp(3rem, 7vw, 6rem); padding-block-end: clamp(3rem, 6vw, 5rem);">
+      <div class="editorial-container">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-block-end: 1.5rem; font-family: var(--font-mono); font-size: 0.78125rem; color: var(--text-secondary);">
+          <span style="display: inline-flex; align-items: center; gap: 0.45rem; padding-inline: 0.65rem; padding-block: 0.2rem; border: 1px solid var(--border-hairline); background-color: var(--bg-surface);">
+            <svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8" style="color: var(--status-ok);">
+              <circle cx="4" cy="4" r="4" fill="currentColor"></circle>
+            </svg>
+            <span>Open to Software Engineering Roles &amp; Internships</span>
+          </span>
+          <span aria-hidden="true" style="color: var(--text-muted);">·</span>
+          <span>Atlanta, Georgia</span>
+          <span aria-hidden="true" style="color: var(--text-muted);">·</span>
+          <span>B.S. in Computer Science, Georgia State University</span>
+        </div>
+
+        <h1 id="main-title" tabindex="-1" class="hero-title" style="max-inline-size: 19ch; margin-block-end: 1.35rem;">
+          Ayomide Onafowokan <span style="font-weight: 400; color: var(--text-muted); font-family: var(--font-serif); font-style: italic;">(Ayo)</span>
+          <span style="display: block; font-size: clamp(1.35rem, 1.1rem + 1.4vw, 2.35rem); font-weight: 500; color: var(--text-secondary); margin-block-start: 0.5rem; letter-spacing: -0.025em; line-height: 1.22;">
+            Building reliable backend services, hybrid retrieval systems, and full-stack web applications.
+          </span>
+        </h1>
+
+        <p style="font-size: clamp(1.025rem, 0.96rem + 0.25vw, 1.175rem); color: var(--text-secondary); max-inline-size: 64ch; margin-block-end: 2rem; line-height: 1.68;">
+          I’m Ayo—a Computer Science graduate from Georgia State University (B.S. CS, 3.49 GPA) based in Atlanta. I build software from first principles: from a zero-dependency hybrid BM25 + LSA retrieval and claim-verification engine in Python to real-time Node.js REST APIs that sustained ~99% uptime under live event load.
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-block-end: 3.25rem;">
+          <a href="#projects" class="btn-primary">
+            <span>Explore Featured Projects</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <button type="button" id="open-resume-hero" class="btn-secondary">
+            <span>View / Download Resume</span>
+          </button>
+          <a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"></path>
+            </svg>
+            <span>GitHub (@Codeayo)</span>
+          </a>
+          <a href="https://linkedin.com/in/ayomide-onafowokan" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"></path>
+            </svg>
+            <span>LinkedIn</span>
+          </a>
+        </div>
+
+        <dl style="display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); border: 1px solid var(--border-hairline); background-color: var(--bg-elevated);">
+          <div style="padding: 1.15rem 1.25rem; border-inline-end: 1px solid var(--border-hairline); border-block-end: 1px solid var(--border-hairline);">
+            <dt style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-block-end: 0.35rem;">Georgia State Univ. · 3.49 GPA</dt>
+            <dd style="font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em;">B.S. CS</dd>
+          </div>
+          <div style="padding: 1.15rem 1.25rem; border-inline-end: 1px solid var(--border-hairline); border-block-end: 1px solid var(--border-hairline);">
+            <dt style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-block-end: 0.35rem;">Live API Uptime (&lt;300ms latency)</dt>
+            <dd style="font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em;">~99%</dd>
+          </div>
+          <div style="padding: 1.15rem 1.25rem; border-inline-end: 1px solid var(--border-hairline); border-block-end: 1px solid var(--border-hairline);">
+            <dt style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-block-end: 0.35rem;">Automated Waitlist Promotion</dt>
+            <dd style="font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em;">&lt; 3s</dd>
+          </div>
+          <div style="padding: 1.15rem 1.25rem; border-block-end: 1px solid var(--border-hairline);">
+            <dt style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-block-end: 0.35rem;">Hybrid RAG &amp; Grounding Engine</dt>
+            <dd style="font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em;">8 Modules</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" aria-labelledby="about-heading">
+      <div class="editorial-container">
+        <div class="section-grid">
+          <div>
+            <p class="section-index"><span>01</span><span aria-hidden="true">—</span><span>Background</span></p>
+            <h2 id="about-heading" class="section-heading" style="margin-block-start: 0.5rem;">About Me</h2>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.25rem; align-items: start;">
+            <div style="display: flex; flex-direction: column; gap: 1.15rem;">
+              <p style="font-size: 1rem; color: var(--text-secondary); line-height: 1.7;">
+                My foundation in Computer Science at Georgia State University trained me to look beneath abstractions—whether that means implementing Okapi BM25 and truncated-SVD dense embeddings from scratch in Python, normalizing concurrent SQLite schemas, or inspecting packet captures in Wireshark to isolate network misconfigurations.
+              </p>
+              <p style="font-size: 1rem; color: var(--text-secondary); line-height: 1.7;">
+                Across languages including Python, JavaScript, SQL, C++, Java, and C#, I gravitate toward engineering problems where correctness and latency are measurable: replacing a 2–3 hour manual event scoring process with a sub-300ms real-time platform, promoting waitlisted guests in under 3 seconds in DineQueue, and verifying generated claims against source exhibits down to exact numeric units.
+              </p>
+              <p style="font-size: 1rem; color: var(--text-secondary); line-height: 1.7;">
+                I approach software development methodically—diagnosing root causes across application code, Linux/Windows systems, databases, and networks, and documenting resolutions clearly so issues don't repeat.
+              </p>
+            </div>
+
+            <aside aria-label="Engineering dossier" class="editorial-card" style="padding: 1.5rem;">
+              <h3 style="font-family: var(--font-mono); font-size: 0.78125rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-block-end: 1rem; padding-block-end: 0.65rem; border-block-end: 1px solid var(--border-hairline);">
+                Engineering Profile &amp; Focus
+              </h3>
+              <dl style="display: flex; flex-direction: column; gap: 0.85rem;">
+                <div>
+                  <dt style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Education</dt>
+                  <dd style="font-size: 0.9375rem; font-weight: 500;">B.S. in Computer Science · Georgia State University (May 2026, GPA 3.49)</dd>
+                </div>
+                <div>
+                  <dt style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Core Focus Areas</dt>
+                  <dd style="font-size: 0.9375rem; color: var(--text-secondary);">Full-Stack Web Engineering, REST API Design, Hybrid Information Retrieval (RAG), Relational Databases &amp; Systems Diagnostics</dd>
+                </div>
+                <div>
+                  <dt style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Operating Approach</dt>
+                  <dd style="font-size: 0.9375rem; color: var(--text-secondary);">Root-cause isolation across code, databases, OS (Linux/Windows), and network layers—backed by clear technical documentation so resolved issues stay resolved.</dd>
+                </div>
+                <div>
+                  <dt style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Location &amp; Contact</dt>
+                  <dd style="font-size: 0.9375rem; color: var(--text-secondary);">Atlanta, Georgia · <a href="mailto:onafowokanayomide@gmail.com" style="color: var(--accent-primary);">onafowokanayomide@gmail.com</a></dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" aria-labelledby="projects-heading">
+      <div class="editorial-container">
+        <div class="section-grid">
+          <div>
+            <p class="section-index"><span>02</span><span aria-hidden="true">—</span><span>Selected Work</span></p>
+            <h2 id="projects-heading" class="section-heading" style="margin-block-start: 0.5rem;">Featured Projects</h2>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-block-start: 0.75rem; line-height: 1.6;">
+              Documented directly from workspace source code (<code>exhibit/exhibit/</code>) and production deployments.
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+            <!-- EXHIBIT FLAGSHIP -->
+            <article aria-labelledby="project-title-exhibit" class="editorial-card" style="padding: clamp(1.35rem, 3vw, 2.25rem); border-color: var(--border-strong);">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; padding-block-end: 1rem; border-block-end: 1px solid var(--border-hairline); margin-block-end: 1.25rem;">
+                <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                  <span style="font-family: var(--font-mono); font-size: 0.75rem; padding: 0.15rem 0.5rem; background-color: var(--text-primary); color: var(--bg-canvas); font-weight: 600;">FEATURED ARCHITECTURE · 01</span>
+                  <span style="font-family: var(--font-mono); font-size: 0.78125rem; color: var(--text-muted);">Information Retrieval · RAG Architecture · Python</span>
+                </div>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); background-color: var(--bg-surface); padding: 0.2rem 0.6rem; border: 1px solid var(--border-hairline);">
+                  Workspace Path: <code>exhibit/exhibit/</code>
+                </span>
+              </div>
+
+              <h3 id="project-title-exhibit" style="font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.95rem); font-weight: 600; margin-block-end: 0.35rem;">
+                Exhibit — <span style="font-weight: 400; color: var(--text-secondary);">Hybrid BM25 + Dense LSA Retrieval, Claim Verification &amp; Conflict Detection Engine</span>
+              </h3>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; margin-block: 1.25rem;">
+                <div>
+                  <h4 style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-block-end: 0.4rem;">Technical Problem Solved</h4>
+                  <p style="font-size: 0.9375rem; color: var(--text-secondary);">
+                    Pure vector search fails on exact identifiers (e.g., error code BL-4011 or v2.3.1), rare proper nouns, and exact figures—while black-box LLM RAG pipelines hallucinate numbers or silently ignore contradictions when newer policy documents supersede older ones.
+                  </p>
+                </div>
+                <div>
+                  <h4 style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-block-end: 0.4rem;">System Overview</h4>
+                  <p style="font-size: 0.9375rem; color: var(--text-secondary);">
+                    An offline-capable, explainable retrieval and grounding engine implemented from first principles in Python. Exhibit pairs a from-scratch Okapi BM25 inverted index with a hashed Latent Semantic Analysis (LSA) dense retriever, merges rankings via Reciprocal Rank Fusion (RRF), chunks documents along Markdown/PDF section boundaries with exact character offsets, and verifies every claim's topical recall and numeric consistency across dated sources.
+                  </p>
+                </div>
+              </div>
+
+              <dl style="display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; padding: 0.95rem 1.1rem; background-color: var(--bg-surface); border: 1px solid var(--border-hairline); margin-block-end: 1.5rem;">
+                <div>
+                  <dt style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Sparse + Dense</dt>
+                  <dd style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; margin-block-start: 0.15rem;">BM25 + 4096-d Hashed LSA</dd>
+                </div>
+                <div>
+                  <dt style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Rank Fusion</dt>
+                  <dd style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; margin-block-start: 0.15rem;">RRF (k = 60)</dd>
+                </div>
+                <div>
+                  <dt style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Chunk Window</dt>
+                  <dd style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; margin-block-start: 0.15rem;">110–170 Words + 1-Sent Overlap</dd>
+                </div>
+                <div>
+                  <dt style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Verification</dt>
+                  <dd style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; margin-block-start: 0.15rem;">IDF Recall + Unit-Normalized Numbers</dd>
+                </div>
+              </dl>
+
+              <!-- Interactive Inspector -->
+              <div style="border: 1px solid var(--border-hairline); background-color: var(--bg-surface); padding: 1.15rem; margin-block-end: 1.5rem;">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-block-end: 0.9rem;">
+                  <span style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">
+                    Interactive Pipeline &amp; Source Inspector (./exhibit/exhibit/*.py)
+                  </span>
+                  <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">
+                    Select a stage to inspect implementation
+                  </span>
+                </div>
+
+                <div role="group" aria-label="Exhibit architecture modules" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 0.5rem; margin-block-end: 1rem;">
+                  <button type="button" class="exhibit-tab" data-idx="0" aria-pressed="true" style="text-align: start; padding: 0.65rem 0.8rem; border: 1px solid var(--text-primary); background-color: var(--bg-elevated); color: var(--text-primary); cursor: pointer;">
+                    <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-primary); font-weight: 600;">01 · bm25.py &amp; text.py</div>
+                    <div style="font-size: 0.8125rem; font-weight: 600; margin-block-start: 0.2rem;">Lexical Index &amp; Tokenizer</div>
+                  </button>
+                  <button type="button" class="exhibit-tab" data-idx="1" aria-pressed="false" style="text-align: start; padding: 0.65rem 0.8rem; border: 1px solid var(--border-hairline); background-color: transparent; color: var(--text-primary); cursor: pointer;">
+                    <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">02 · embeddings.py</div>
+                    <div style="font-size: 0.8125rem; font-weight: 500; margin-block-start: 0.2rem;">Hashed LSA (Rank-96 SVD)</div>
+                  </button>
+                  <button type="button" class="exhibit-tab" data-idx="2" aria-pressed="false" style="text-align: start; padding: 0.65rem 0.8rem; border: 1px solid var(--border-hairline); background-color: transparent; color: var(--text-primary); cursor: pointer;">
+                    <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">03 · fusion.py &amp; chunking.py</div>
+                    <div style="font-size: 0.8125rem; font-weight: 500; margin-block-start: 0.2rem;">Reciprocal Rank Fusion</div>
+                  </button>
+                  <button type="button" class="exhibit-tab" data-idx="3" aria-pressed="false" style="text-align: start; padding: 0.65rem 0.8rem; border: 1px solid var(--border-hairline); background-color: transparent; color: var(--text-primary); cursor: pointer;">
+                    <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">04 · grounding.py</div>
+                    <div style="font-size: 0.8125rem; font-weight: 500; margin-block-start: 0.2rem;">Claim &amp; Conflict Verifier</div>
+                  </button>
+                </div>
+
+                <figure>
+                  <figcaption id="exhibit-code-caption" style="font-size: 0.85rem; color: var(--text-secondary); margin-block-end: 0.65rem;">
+                    <strong>bm25.py &amp; text.py:</strong> Preserves compound codes like BL-4011 and v2.3.1 intact while indexing stemmed sub-parts, scoring documents with Lucene non-negative IDF.
+                  </figcaption>
+                  <pre class="code-surface" role="region" aria-labelledby="exhibit-code-caption" tabindex="0"><code id="exhibit-code-snippet">class BM25Index:
+    def __init__(self, k1: float = 1.4, b: float = 0.72) -&gt; None:
+        self.k1, self.b = k1, b
+        # Lucene-style non-negative IDF over inverted index postings
+        self.idf = {
+            term: math.log(1 + (n - len(plist) + 0.5) / (len(plist) + 0.5))
+            for term, plist in self.postings.items()
+        }</code></pre>
+                </figure>
+              </div>
+
+              <h4 style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-block-end: 0.65rem;">Key Technical Contributions</h4>
+              <ul role="list" style="padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; margin-block-end: 1.5rem; font-size: 0.9375rem; color: var(--text-secondary);">
+                <li>Implemented Okapi BM25 from scratch (<code>bm25.py</code>) over an inverted index with Lucene-style non-negative IDF (k1=1.4, b=0.72) paired with a custom deterministic tokenizer and conservative suffix stemmer (<code>text.py</code>) that preserves compound identifiers (<code>BL-4011</code>, <code>v2.3.1</code>).</li>
+                <li>Built an offline dense retriever (<code>HashedLSAEmbedder</code> in <code>embeddings.py</code>) projecting words, word bigrams, and 3/4/5-character n-grams into a 4,096-dimensional CRC32-hashed feature space with sublinear TF-IDF weighting and rank-96 truncated SVD, plus optional <code>SentenceTransformer</code> support.</li>
+                <li>Implemented Reciprocal Rank Fusion (<code>fusion.py</code>, k=60) following Cormack et al. (2009) to fuse unbounded BM25 scores with cosine similarity rankings without score calibration.</li>
+                <li>Engineered structure-aware document loading and chunking (<code>documents.py</code>, <code>chunking.py</code>) supporting Markdown, text, and PDF (<code>pypdf</code>), YAML front-matter effective dates, heading paths, and 1-sentence boundary overlap.</li>
+                <li>Designed transparent grounding &amp; cross-document conflict detection (<code>grounding.py</code>, <code>llm.py</code>) using IDF-weighted topical recall, unit-normalized quantity comparison, and effective-date conflict resolution.</li>
+              </ul>
+
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-block-start: 1.1rem; border-block-start: 1px solid var(--border-hairline);">
+                <ul role="list" aria-label="Exhibit technologies" style="display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none;">
+                  <li class="tech-chip">Python</li>
+                  <li class="tech-chip">NumPy (Truncated SVD / LSA)</li>
+                  <li class="tech-chip">Okapi BM25</li>
+                  <li class="tech-chip">Reciprocal Rank Fusion (RRF)</li>
+                  <li class="tech-chip">Sentence-Transformers</li>
+                  <li class="tech-chip">pypdf</li>
+                  <li class="tech-chip">REST / LLM Grounding</li>
+                </ul>
+                <a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size: 0.8125rem; padding-block: 0.4rem; min-block-size: 2.25rem;">
+                  <span>View Exhibit on GitHub</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- SECONDARY PROJECTS GRID -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.75rem;">
+              <!-- DineQueue -->
+              <article aria-labelledby="project-title-dinequeue" class="editorial-card" style="padding: clamp(1.25rem, 2.5vw, 1.75rem); display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-block-end: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+                    <span>PROJECT 02</span>
+                    <span>Full-Stack · Relational Schema</span>
+                  </div>
+                  <h3 id="project-title-dinequeue" style="font-size: 1.3rem; font-weight: 600; margin-block-end: 0.35rem;">DineQueue</h3>
+                  <p style="font-size: 0.9125rem; font-weight: 500; margin-block-end: 0.85rem;">Automated Restaurant Waitlist &amp; High-Throughput Reservation Engine</p>
+                  <p style="font-size: 0.9rem; color: var(--text-secondary); margin-block-end: 0.95rem;">
+                    Full-stack reservation and waitlist management system built with Vue, Vite, Node.js, Express, and SQLite to eliminate manual host rebooking bottlenecks.
+                  </p>
+                  <ul role="list" style="padding-inline-start: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; margin-block-end: 1.1rem; font-size: 0.875rem; color: var(--text-secondary);">
+                    <li>Architected a cancellation-handler service that promotes waitlisted users in under 3 seconds, removing the manual rebooking step entirely.</li>
+                    <li>Designed a normalized SQLite schema supporting 10+ concurrent host calendars at 50+ reservations/minute throughput in local benchmarks.</li>
+                  </ul>
+                </div>
+                <div>
+                  <ul role="list" aria-label="DineQueue technologies" style="display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin-block-end: 1rem;">
+                    <li class="tech-chip">Vue</li>
+                    <li class="tech-chip">Vite</li>
+                    <li class="tech-chip">Node.js</li>
+                    <li class="tech-chip">Express</li>
+                    <li class="tech-chip">SQLite</li>
+                    <li class="tech-chip">REST APIs</li>
+                  </ul>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block-start: 0.9rem; border-block-start: 1px solid var(--border-hairline);">
+                    <a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size: 0.8125rem; padding-inline: 0.85rem; padding-block: 0.35rem; min-block-size: 2.15rem;">
+                      <span>GitHub Repo (DineQueue)</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">[Placeholder: Live Demo URL]</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Event Judging Web Application -->
+              <article aria-labelledby="project-title-event-judging" class="editorial-card" style="padding: clamp(1.25rem, 2.5vw, 1.75rem); display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-block-end: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+                    <span>PROJECT 03</span>
+                    <span>Full-Stack · Production Deployment</span>
+                  </div>
+                  <h3 id="project-title-event-judging" style="font-size: 1.3rem; font-weight: 600; margin-block-end: 0.35rem;">Event Judging Web Application</h3>
+                  <p style="font-size: 0.9125rem; font-weight: 500; margin-block-end: 0.85rem;">Real-Time Live Event Scoring Platform with Validated REST APIs</p>
+                  <p style="font-size: 0.9rem; color: var(--text-secondary); margin-block-end: 0.95rem;">
+                    Full-stack real-time event judging and scoring web application built with JavaScript, Node.js, and REST APIs, and deployed to production on Render.
+                  </p>
+                  <ul role="list" style="padding-inline-start: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; margin-block-end: 1.1rem; font-size: 0.875rem; color: var(--text-secondary);">
+                    <li>Built and deployed a real-time scoring platform that processed 500+ scores from 10+ judges at a live campus event, replacing a manual tallying workflow that previously took 2–3 hours.</li>
+                    <li>Designed validated REST APIs that sustained ~99% uptime with sub-300ms response times during live judging with 20+ concurrent users.</li>
+                  </ul>
+                </div>
+                <div>
+                  <ul role="list" aria-label="Event Judging technologies" style="display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin-block-end: 1rem;">
+                    <li class="tech-chip">JavaScript</li>
+                    <li class="tech-chip">Node.js</li>
+                    <li class="tech-chip">REST APIs</li>
+                    <li class="tech-chip">HTML/CSS</li>
+                    <li class="tech-chip">Render</li>
+                  </ul>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block-start: 0.9rem; border-block-start: 1px solid var(--border-hairline);">
+                    <a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size: 0.8125rem; padding-inline: 0.85rem; padding-block: 0.35rem; min-block-size: 2.15rem;">
+                      <span>GitHub Repo (Event Judging)</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">[Placeholder: Render URL]</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- College Admission Prediction Model -->
+              <article aria-labelledby="project-title-college-ml" class="editorial-card" style="padding: clamp(1.25rem, 2.5vw, 1.75rem); display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-block-end: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+                    <span>PROJECT 04</span>
+                    <span>Machine Learning · Python</span>
+                  </div>
+                  <h3 id="project-title-college-ml" style="font-size: 1.3rem; font-weight: 600; margin-block-end: 0.35rem;">College Admission Prediction Model</h3>
+                  <p style="font-size: 0.9125rem; font-weight: 500; margin-block-end: 0.85rem;">End-to-End Machine Learning Pipeline on the U.S. College Scorecard Dataset</p>
+                  <p style="font-size: 0.9rem; color: var(--text-secondary); margin-block-end: 0.95rem;">
+                    Supervised machine learning pipeline built in Python with pandas, NumPy, and Scikit-learn across 1,500+ U.S. institutions.
+                  </p>
+                  <ul role="list" style="padding-inline-start: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; margin-block-end: 1.1rem; font-size: 0.875rem; color: var(--text-secondary);">
+                    <li>Built an end-to-end ML pipeline on the U.S. College Scorecard dataset (1,500+ institutions, 30+ features), achieving ~80% accuracy on held-out data.</li>
+                    <li>Identified the top 3 predictive institutional signals through systematic feature-importance analysis.</li>
+                  </ul>
+                </div>
+                <div>
+                  <ul role="list" aria-label="College Admission ML technologies" style="display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin-block-end: 1rem;">
+                    <li class="tech-chip">Python</li>
+                    <li class="tech-chip">Scikit-learn</li>
+                    <li class="tech-chip">pandas</li>
+                    <li class="tech-chip">NumPy</li>
+                  </ul>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block-start: 0.9rem; border-block-start: 1px solid var(--border-hairline);">
+                    <a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size: 0.8125rem; padding-inline: 0.85rem; padding-block: 0.35rem; min-block-size: 2.15rem;">
+                      <span>GitHub Repo (Admission ML)</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Vengeance of the Fallen Knight -->
+              <article aria-labelledby="project-title-knight" class="editorial-card" style="padding: clamp(1.25rem, 2.5vw, 1.75rem); display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-block-end: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+                    <span>PROJECT 05</span>
+                    <span>Game Development · Unity &amp; C#</span>
+                  </div>
+                  <h3 id="project-title-knight" style="font-size: 1.3rem; font-weight: 600; margin-block-end: 0.35rem;">Vengeance of the Fallen Knight</h3>
+                  <p style="font-size: 0.9125rem; font-weight: 500; margin-block-end: 0.85rem;">2D Story-Driven Action Game with Custom Combat &amp; Enemy AI</p>
+                  <p style="font-size: 0.9rem; color: var(--text-secondary); margin-block-end: 0.95rem;">
+                    2D story-driven action platformer developed in Unity and C#, featuring responsive player movement, melee combat mechanics, enemy AI, and level progression.
+                  </p>
+                  <ul role="list" style="padding-inline-start: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; margin-block-end: 1.1rem; font-size: 0.875rem; color: var(--text-secondary);">
+                    <li>Programmed responsive 2D player movement, state transitions, and melee combat mechanics in C# within the Unity engine.</li>
+                    <li>Implemented autonomous enemy AI behavior loops and multi-stage level progression tied to story checkpoints.</li>
+                  </ul>
+                </div>
+                <div>
+                  <ul role="list" aria-label="Vengeance of the Fallen Knight technologies" style="display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin-block-end: 1rem;">
+                    <li class="tech-chip">C#</li>
+                    <li class="tech-chip">Unity</li>
+                    <li class="tech-chip">2D Physics</li>
+                    <li class="tech-chip">Enemy AI</li>
+                    <li class="tech-chip">State Machines</li>
+                  </ul>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block-start: 0.9rem; border-block-start: 1px solid var(--border-hairline);">
+                    <a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size: 0.8125rem; padding-inline: 0.85rem; padding-block: 0.35rem; min-block-size: 2.15rem;">
+                      <span>GitHub Repo (Fallen Knight)</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" aria-labelledby="skills-heading">
+      <div class="editorial-container">
+        <div class="section-grid">
+          <div>
+            <p class="section-index"><span>03</span><span aria-hidden="true">—</span><span>Capabilities</span></p>
+            <h2 id="skills-heading" class="section-heading" style="margin-block-start: 0.5rem;">Technical Skills</h2>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-block-start: 0.75rem; line-height: 1.6;">
+              Organized across 6 core engineering domains and grounded in coursework, laboratory diagnostics, and project source code.
+            </p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem;">
+            <article class="editorial-card" style="padding: 1.35rem 1.5rem;">
+              <h3 style="font-size: 1.05rem; font-weight: 600; padding-block-end: 0.65rem; margin-block-end: 0.75rem; border-block-end: 1px solid var(--border-hairline);">01 · Programming Languages</h3>
+              <p style="font-size: 0.875rem; color: var(--text-secondary);">Python, JavaScript, SQL, C++, Java, C#, PowerShell, HTML, CSS</p>
+            </article>
+            <article class="editorial-card" style="padding: 1.35rem 1.5rem;">
+              <h3 style="font-size: 1.05rem; font-weight: 600; padding-block-end: 0.65rem; margin-block-end: 0.75rem; border-block-end: 1px solid var(--border-hairline);">02 · Frontend Development</h3>
+              <p style="font-size: 0.875rem; color: var(--text-secondary);">Vue.js, Vite, HTML5, CSS3, Responsive Web Design, Accessible Semantic DOM, REST Client Integration</p>
+            </article>
+            <article class="editorial-card" style="padding: 1.35rem 1.5rem;">
+              <h3 style="font-size: 1.05rem; font-weight: 600; padding-block-end: 0.65rem; margin-block-end: 0.75rem; border-block-end: 1px solid var(--border-hairline);">03 · Backend Development</h3>
+              <p style="font-size: 0.875rem; color: var(--text-secondary);">Node.js, Express, RESTful APIs, Data Validation, Hybrid RAG (Okapi BM25, Hashed LSA / SVD, Reciprocal Rank Fusion), Scikit-learn, pandas, NumPy</p>
+            </article>
+            <article class="editorial-card" style="padding: 1.35rem 1.5rem;">
+              <h3 style="font-size: 1.05rem; font-weight: 600; padding-block-end: 0.65rem; margin-block-end: 0.75rem; border-block-end: 1px solid var(--border-hairline);">04 · Databases</h3>
+              <p style="font-size: 0.875rem; color: var(--text-secondary);">SQL, SQLite, Relational Database Design, Schema Normalization, Data Validation &amp; Integrity Checks</p>
+            </article>
+            <article class="editorial-card" style="padding: 1.35rem 1.5rem;">
+              <h3 style="font-size: 1.05rem; font-weight: 600; padding-block-end: 0.65rem; margin-block-end: 0.75rem; border-block-end: 1px solid var(--border-hairline);">05 · Developer Tools</h3>
+              <p style="font-size: 0.875rem; color: var(--text-secondary);">Git, GitHub, Render, AWS, Azure, Postman, Jira, VS Code, Microsoft 365, Excel, Claude, GitHub Copilot</p>
+            </article>
+            <article class="editorial-card" style="padding: 1.35rem 1.5rem;">
+              <h3 style="font-size: 1.05rem; font-weight: 600; padding-block-end: 0.65rem; margin-block-end: 0.75rem; border-block-end: 1px solid var(--border-hairline);">06 · Networking and Systems</h3>
+              <p style="font-size: 0.875rem; color: var(--text-secondary);">Linux/Unix, Windows, TCP/IP, IP Addressing, DNS, DHCP, LAN Fundamentals, Wireshark, Root-Cause Analysis, Hardware/Software Configuration, Preventive Maintenance</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE & EDUCATION -->
+    <section id="experience" aria-labelledby="experience-heading">
+      <div class="editorial-container">
+        <div class="section-grid">
+          <div>
+            <p class="section-index"><span>04</span><span aria-hidden="true">—</span><span>Credentials &amp; Labs</span></p>
+            <h2 id="experience-heading" class="section-heading" style="margin-block-start: 0.5rem;">Experience &amp; Education</h2>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <article class="editorial-card" style="padding: 1.5rem;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-block-end: 0.5rem;">
+                <h3 style="font-size: 1.125rem; font-weight: 600;">Georgia State University — <span style="font-weight: 500; color: var(--text-secondary);">B.S. in Computer Science (GPA: 3.49)</span></h3>
+                <span style="font-family: var(--font-mono); font-size: 0.78125rem; color: var(--text-muted);">Graduated May 2026 · Atlanta, GA</span>
+              </div>
+              <ul role="list" style="padding-inline-start: 1.15rem; font-size: 0.9125rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.35rem;">
+                <li>Graduated with a Bachelor of Science in Computer Science (3.49 GPA), focusing on software engineering, relational database systems, computer networks, and operating systems.</li>
+              </ul>
+            </article>
+
+            <article class="editorial-card" style="padding: 1.5rem;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-block-end: 0.5rem;">
+                <h3 style="font-size: 1.125rem; font-weight: 600;">Computer Systems &amp; Hardware — <span style="font-weight: 500; color: var(--text-secondary);">Laboratory Coursework</span></h3>
+                <span style="font-family: var(--font-mono); font-size: 0.78125rem; color: var(--text-muted);">Windows · Linux</span>
+              </div>
+              <ul role="list" style="padding-inline-start: 1.15rem; font-size: 0.9125rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.35rem;">
+                <li>Installed and configured hardware, peripheral devices, operating systems, and software applications in a hands-on lab environment.</li>
+                <li>Troubleshot hardware, software, driver, and configuration issues using systematic diagnostic techniques and performed preventive maintenance, documenting resolutions.</li>
+              </ul>
+            </article>
+
+            <article class="editorial-card" style="padding: 1.5rem;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-block-end: 0.5rem;">
+                <h3 style="font-size: 1.125rem; font-weight: 600;">Computer Network Configuration &amp; Troubleshooting — <span style="font-weight: 500; color: var(--text-secondary);">Course Project</span></h3>
+                <span style="font-family: var(--font-mono); font-size: 0.78125rem; color: var(--text-muted);">TCP/IP · DNS · DHCP · Wireshark</span>
+              </div>
+              <ul role="list" style="padding-inline-start: 1.15rem; font-size: 0.9125rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.35rem;">
+                <li>Configured and tested a small LAN environment, then used Wireshark to analyze packet-level traffic and troubleshoot connectivity and configuration issues.</li>
+                <li>Documented troubleshooting procedures and technical findings.</li>
+              </ul>
+            </article>
+
+            <article class="editorial-card" style="padding: 1.5rem;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-block-end: 0.5rem;">
+                <h3 style="font-size: 1.125rem; font-weight: 600;">Database Management System — <span style="font-weight: 500; color: var(--text-secondary);">Course Project</span></h3>
+                <span style="font-family: var(--font-mono); font-size: 0.78125rem; color: var(--text-muted);">SQL · Relational Design</span>
+              </div>
+              <ul role="list" style="padding-inline-start: 1.15rem; font-size: 0.9125rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.35rem;">
+                <li>Designed and implemented a relational SQL database with tables, relationships, queries, and data validation rules; tested functionality, corrected data integrity issues, and documented the system.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" aria-labelledby="contact-heading">
+      <div class="editorial-container">
+        <div class="section-grid">
+          <div>
+            <p class="section-index"><span>05</span><span aria-hidden="true">—</span><span>Get in Touch</span></p>
+            <h2 id="contact-heading" class="section-heading" style="margin-block-start: 0.5rem;">Contact</h2>
+          </div>
+
+          <div class="editorial-card" style="padding: clamp(1.5rem, 3.5vw, 2.5rem);">
+            <p style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-block-end: 0.65rem;">
+              Software Engineering · Backend · Full-Stack · Systems
+            </p>
+            <h3 style="font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem); font-weight: 600; margin-block-end: 0.85rem; max-inline-size: 34ch;">
+              Interested in collaborating or discussing software engineering opportunities?
+            </h3>
+            <p style="font-size: 1rem; color: var(--text-secondary); margin-block-end: 1.75rem; max-inline-size: 60ch;">
+              I graduated with my B.S. in Computer Science from Georgia State University in May 2026 and am based in Atlanta, GA. Reach out directly by email or connect on GitHub and LinkedIn.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+              <a href="mailto:onafowokanayomide@gmail.com" class="btn-primary">
+                <span>Email onafowokanayomide@gmail.com</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <button type="button" id="copy-email-btn" class="btn-secondary">
+                <span>Copy Email Address</span>
+              </button>
+              <a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                <span>GitHub (@Codeayo)</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="https://linkedin.com/in/ayomide-onafowokan" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                <span>LinkedIn</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <div id="copy-status-live" aria-live="polite" aria-atomic="true" class="visually-hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-block-start: 1px solid var(--border-hairline); padding-block: 2.25rem; background-color: var(--bg-surface);">
+    <div class="editorial-container" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+      <div>
+        <strong style="color: var(--text-primary); font-weight: 600;">Ayomide Onafowokan (Ayo)</strong> · Atlanta, Georgia · © 2026
+      </div>
+      <ul role="list" style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; list-style: none; font-family: var(--font-mono); font-size: 0.78125rem;">
+        <li><a href="mailto:onafowokanayomide@gmail.com" style="color: var(--text-secondary); text-decoration: none;">Email</a></li>
+        <li><a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer" style="color: var(--text-secondary); text-decoration: none;">GitHub</a></li>
+        <li><a href="https://linkedin.com/in/ayomide-onafowokan" target="_blank" rel="noopener noreferrer" style="color: var(--text-secondary); text-decoration: none;">LinkedIn</a></li>
+        <li><a href="public/resume.html" target="_blank" rel="noopener noreferrer" style="color: var(--text-secondary); text-decoration: none;">Resume</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- NATIVE DIALOG RESUME VIEWER -->
+  <dialog id="resume-modal" aria-labelledby="resume-dialog-title" class="editorial-dialog" closedby="any">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border-block-end: 1px solid var(--border-hairline); background-color: var(--bg-surface); position: sticky; inset-block-start: 0;">
+      <div>
+        <h2 id="resume-dialog-title" style="font-size: 1.05rem; font-weight: 600;">Resume — Ayomide Onafowokan</h2>
+        <p style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">B.S. in Computer Science · Georgia State University (May 2026)</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="public/resume.html" target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size: 0.8125rem; padding-block: 0.35rem; min-block-size: 2.15rem;">
+          <span>Open Printable / PDF View</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn-secondary" style="font-size: 0.8125rem; padding-block: 0.35rem; min-block-size: 2.15rem;">Close</button>
+        </form>
+      </div>
+    </div>
+    <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem;">
+      <div>
+        <h3 style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Contact &amp; Credentials</h3>
+        <p style="font-size: 0.9rem; margin-block-start: 0.25rem;">Atlanta, GA · 770-685-0464 · onafowokanayomide@gmail.com · GPA: 3.49</p>
+      </div>
+      <div>
+        <h3 style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Professional Summary</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-block-start: 0.25rem;">
+          Computer Science graduate with hands-on experience in root-cause troubleshooting across applications, Windows and Linux systems, networks, and databases. Experienced writing SQL, scripting in Python and PowerShell, and building and deploying REST API applications that sustained ~99% uptime during a live event.
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // Theme toggle per modern-web-guidance dark-mode-toggle
+    const themeBtn = document.getElementById("theme-toggle-btn");
+    themeBtn?.addEventListener("click", () => {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const systemScheme = systemDark ? "dark" : "light";
+      let stored = null;
+      try { stored = localStorage.getItem("color-scheme"); } catch (e) {}
+      const currentMeta = meta?.getAttribute("content");
+      const currentlyRendered =
+        stored === "dark" || stored === "light"
+          ? stored
+          : currentMeta === "dark" || currentMeta === "light"
+            ? currentMeta
+            : systemScheme;
+      const targetScheme = currentlyRendered === "dark" ? "light" : "dark";
+      if (targetScheme === systemScheme) {
+        try { localStorage.removeItem("color-scheme"); } catch (e) {}
+        if (meta) meta.setAttribute("content", "light dark");
+      } else {
+        try { localStorage.setItem("color-scheme", targetScheme); } catch (e) {}
+        if (meta) meta.setAttribute("content", targetScheme);
+      }
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === "color-scheme" || event.key === null) {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          let stored = null;
+          try { stored = localStorage.getItem("color-scheme"); } catch (e) {}
+          meta.setAttribute("content", stored ?? "light dark");
+        }
+      }
+    });
+
+    // Resume native dialog
+    const resumeModal = document.getElementById("resume-modal");
+    ["open-resume-nav", "open-resume-hero"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("click", () => {
+        if (resumeModal && typeof resumeModal.showModal === "function") {
+          resumeModal.showModal();
+        } else {
+          window.open("public/resume.html", "_blank", "noopener,noreferrer");
+        }
+      });
+    });
+
+    // Copy email
+    const copyBtn = document.getElementById("copy-email-btn");
+    const liveStatus = document.getElementById("copy-status-live");
+    copyBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("onafowokanayomide@gmail.com");
+        copyBtn.textContent = "✓ Email Copied";
+        if (liveStatus) liveStatus.textContent = "Copied onafowokanayomide@gmail.com to clipboard.";
+        setTimeout(() => {
+          copyBtn.textContent = "Copy Email Address";
+          if (liveStatus) liveStatus.textContent = "";
+        }, 2500);
+      } catch (e) {
+        window.location.href = "mailto:onafowokanayomide@gmail.com";
+      }
+    });
+
+    // Interactive Exhibit code tabs
+    const exhibitModules = [
+      {
+        caption: "<strong>bm25.py &amp; text.py:</strong> Preserves compound codes like BL-4011 and v2.3.1 intact while indexing stemmed sub-parts, scoring documents with Lucene non-negative IDF.",
+        snippet: `class BM25Index:\n    def __init__(self, k1: float = 1.4, b: float = 0.72) -> None:\n        self.k1, self.b = k1, b\n        # Lucene-style non-negative IDF over inverted index postings\n        self.idf = {\n            term: math.log(1 + (n - len(plist) + 0.5) / (len(plist) + 0.5))\n            for term, plist in self.postings.items()\n        }`
+      },
+      {
+        caption: "<strong>embeddings.py:</strong> Maps words (1.0x), bigrams (0.6x), and 3–5 char n-grams (0.35x) via CRC32 hashing, applies sublinear TF-IDF, and projects onto top SVD components.",
+        snippet: `class HashedLSAEmbedder:\n    def __init__(self, dim: int = 4096, rank: int = 96, char_ngrams=(3, 4, 5)):\n        self.weights = {"word": 1.0, "bigram": 0.6, "char": 0.35}\n    def fit(self, texts: Sequence[str]) -> None:\n        x = _l2_normalize(x * self.idf)\n        _, _, vt = np.linalg.svd(x, full_matrices=False)\n        self.components = vt[:rank].astype(np.float32)`
+      },
+      {
+        caption: "<strong>fusion.py &amp; chunking.py:</strong> Combines sparse and dense rank lists without calibration (score = Σ w_r / (k + rank_r)) over section-bounded chunks with character offsets.",
+        snippet: `def reciprocal_rank_fusion(rankings, *, k: int = 60, weights=None) -> list[FusedHit]:\n    for name, ranking in rankings.items():\n        w = weights.get(name, 1.0)\n        for rank, (idx, raw) in enumerate(ranking, start=1):\n            share = w / (k + rank)\n            hit.score += share`
+      },
+      {
+        caption: "<strong>grounding.py &amp; documents.py:</strong> Extracts normalized quantities ($, %, days, ms, GB), checks claim support, and resolves cross-document contradictions using effective dates.",
+        snippet: `def support(claim: str, evidence: str, idf: IdfFn, *, context: str = "") -> Support:\n    coverage = weighted_recall(topical_terms(claim), ev_terms, idf)\n    numeric = compare_quantities(extract_quantities(claim), extract_quantities(evidence))\n    if numeric.contradicts:\n        relation = "contradicts" if coverage >= 0.45 else "related"`
+      }
+    ];
+
+    const tabs = document.querySelectorAll(".exhibit-tab");
+    const captionEl = document.getElementById("exhibit-code-caption");
+    const snippetEl = document.getElementById("exhibit-code-snippet");
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-idx") || 0);
+        tabs.forEach((t, i) => {
+          const active = i === idx;
+          t.setAttribute("aria-pressed", String(active));
+          t.style.border = active ? "1px solid var(--text-primary)" : "1px solid var(--border-hairline)";
+          t.style.backgroundColor = active ? "var(--bg-elevated)" : "transparent";
+        });
+        if (captionEl && exhibitModules[idx]) captionEl.innerHTML = exhibitModules[idx].caption;
+        if (snippetEl && exhibitModules[idx]) snippetEl.textContent = exhibitModules[idx].snippet;
+      });
+    });
+  </script>
+</body>
+</html>

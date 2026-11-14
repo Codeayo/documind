@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Resume — Ayomide Onafowokan</title>
+  <style>
+    @layer reset, base, components, print;
+    @layer base {
+      :root {
+        --bg-light: #faf9f5;
+        --bg-dark: #111110;
+        --text-light: #161615;
+        --text-dark: #ededec;
+        --muted-light: #52514e;
+        --muted-dark: #a1a09a;
+        --border-light: #d6d4ce;
+        --border-dark: #2e2e2b;
+        --accent-light: #1d4ed8;
+        --accent-dark: #60a5fa;
+
+        --bg: var(--bg-light);
+        --text: var(--text-light);
+        --muted: var(--muted-light);
+        --border: var(--border-light);
+        --accent: var(--accent-light);
+
+        @media (prefers-color-scheme: dark) {
+          --bg: var(--bg-dark);
+          --text: var(--text-dark);
+          --muted: var(--muted-dark);
+          --border: var(--border-dark);
+          --accent: var(--accent-dark);
+        }
+
+        @supports (color: light-dark(white, black)) {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --text: light-dark(var(--text-light), var(--text-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --border: light-dark(var(--border-light), var(--border-dark));
+          --accent: light-dark(var(--accent-light), var(--accent-dark));
+        }
+
+        color-scheme: light dark;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+        padding-block: 2.5rem;
+        padding-inline: 1.25rem;
+      }
+
+      main {
+        max-inline-size: 52rem;
+        margin-inline: auto;
+        border: 1px solid var(--border);
+        padding: clamp(1.5rem, 4vw, 3rem);
+      }
+
+      h1 {
+        font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.15rem);
+        letter-spacing: -0.02em;
+        margin: 0 0 0.35rem 0;
+      }
+
+      h2 {
+        font-size: 0.8125rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        border-block-end: 1px solid var(--border);
+        padding-block-end: 0.35rem;
+        margin-block: 1.5rem 0.75rem;
+      }
+
+      h3 {
+        font-size: 0.95rem;
+        margin: 0.85rem 0 0.25rem 0;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      p, li {
+        font-size: 0.9125rem;
+        color: var(--text);
+      }
+
+      ul {
+        margin: 0.25rem 0 0.75rem 0;
+        padding-inline-start: 1.2rem;
+      }
+
+      li:not(:last-child) {
+        margin-block-end: 0.25rem;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+
+      .toolbar {
+        max-inline-size: 52rem;
+        margin-inline: auto;
+        margin-block-end: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-block-size: 2.25rem;
+        padding-inline: 0.9rem;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .meta {
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+    }
+
+    @media print {
+      .toolbar {
+        display: none !important;
+      }
+      body {
+        padding: 0;
+        background: #ffffff;
+        color: #000000;
+      }
+      main {
+        border: none;
+        padding: 0;
+        max-inline-size: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="/" class="btn">← Back to Portfolio</a>
+    <button type="button" class="btn" id="print-resume-btn">Print / Save as PDF</button>
+  </div>
+
+  <main>
+    <header>
+      <h1>AYOMIDE ONAFOWOKAN</h1>
+      <p class="meta">
+        Atlanta, GA · 770-685-0464 ·
+        <a href="mailto:onafowokanayomide@gmail.com">onafowokanayomide@gmail.com</a> ·
+        <a href="https://linkedin.com/in/ayomide-onafowokan" target="_blank" rel="noopener noreferrer">linkedin.com/in/ayomide-onafowokan</a> ·
+        <a href="https://github.com/Codeayo" target="_blank" rel="noopener noreferrer">github.com/Codeayo</a>
+      </p>
+    </header>
+
+    <section aria-labelledby="sec-summary">
+      <h2 id="sec-summary">Professional Summary</h2>
+      <p>
+        Computer Science graduate with hands-on experience in root-cause troubleshooting across applications, Windows and Linux systems, networks, and databases. Experienced writing SQL, scripting in Python and PowerShell, and building and deploying REST API applications that sustained ~99% uptime during a live event. Methodical and accountable, with a habit of documenting resolutions so problems don't repeat. Clear written communicator who works well on teams and learns new tools quickly.
+      </p>
+    </section>
+
+    <section aria-labelledby="sec-edu">
+      <h2 id="sec-edu">Education</h2>
+      <h3>
+        <span>Georgia State University, Atlanta, GA — B.S. in Computer Science</span>
+        <span class="meta">Graduated May 2026 | GPA: 3.49</span>
+      </h3>
+    </section>
+
+    <section aria-labelledby="sec-skills">
+      <h2 id="sec-skills">Skills</h2>
+      <ul>
+        <li><strong>Programming &amp; Scripting:</strong> Python, PowerShell, SQL, C++, Java, C#, JavaScript, HTML, CSS</li>
+        <li><strong>Systems &amp; Troubleshooting:</strong> Windows, Linux/Unix, hardware/software configuration, system testing, root-cause analysis, technical documentation, preventive maintenance</li>
+        <li><strong>Databases &amp; APIs:</strong> SQL, SQLite, relational database design, data validation, Node.js, Express, RESTful APIs, Postman</li>
+        <li><strong>Networking:</strong> TCP/IP, IP addressing, DNS, DHCP, LAN fundamentals, Wireshark</li>
+        <li><strong>Cloud &amp; Tools:</strong> AWS, Azure, Render, Git, GitHub, Jira, Microsoft 365, Excel, VS Code, Claude, Copilot</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="sec-projects">
+      <h2 id="sec-projects">Projects &amp; Technical Coursework</h2>
+
+      <h3>
+        <span>Exhibit — Hybrid RAG &amp; Grounding Engine</span>
+        <span class="meta">Python, NumPy (SVD/LSA), Okapi BM25, Reciprocal Rank Fusion</span>
+      </h3>
+      <ul>
+        <li>Implemented a from-scratch Okapi BM25 lexical index and a 4,096-dimensional hashed-LSA dense retriever fused via Reciprocal Rank Fusion (k=60), paired with structure-aware Markdown/PDF chunking.</li>
+        <li>Engineered transparent claim verification and cross-document conflict detection using IDF-weighted term recall, normalized numeric comparisons, and effective-date resolution.</li>
+      </ul>
+
+      <h3>
+        <span>Event Judging Web Application</span>
+        <span class="meta">JavaScript, Node.js, REST APIs, Render</span>
+      </h3>
+      <ul>
+        <li>Built and deployed a real-time scoring platform that processed 500+ scores from 10+ judges at a live campus event, replacing a manual tallying workflow that previously took 2–3 hours.</li>
+        <li>Designed validated REST APIs that sustained ~99% uptime with sub-300ms response times during live judging with 20+ concurrent users.</li>
+      </ul>
+
+      <h3>
+        <span>DineQueue</span>
+        <span class="meta">Vue, Vite, Node.js, Express, SQLite</span>
+      </h3>
+      <ul>
+        <li>Architected a cancellation-handler service that promotes waitlisted users in under 3 seconds, removing the manual rebooking step entirely.</li>
+        <li>Designed a normalized SQLite schema supporting 10+ concurrent host calendars at 50+ reservations/minute throughput in local benchmarks.</li>
+      </ul>
+
+      <h3>
+        <span>College Admission Prediction Model</span>
+        <span class="meta">Python, pandas, NumPy, Scikit-learn</span>
+      </h3>
+      <ul>
+        <li>Built an end-to-end ML pipeline on the U.S. College Scorecard dataset (1,500+ institutions, 30+ features), achieving ~80% accuracy on held-out data and identifying the top 3 predictive signals through feature-importance analysis.</li>
+      </ul>
+
+      <h3>
+        <span>Computer Systems &amp; Hardware — Laboratory Coursework</span>
+        <span class="meta">Windows, Linux</span>
+      </h3>
+      <ul>
+        <li>Installed and configured hardware, peripheral devices, operating systems, and software applications in a hands-on lab environment.</li>
+        <li>Troubleshot hardware, software, driver, and configuration issues using systematic diagnostic techniques and performed preventive maintenance.</li>
+      </ul>
+
+      <h3>
+        <span>Computer Network Configuration &amp; Troubleshooting — Course Project</span>
+        <span class="meta">TCP/IP, DNS, DHCP, Wireshark</span>
+      </h3>
+      <ul>
+        <li>Configured and tested a small LAN environment, then used Wireshark to analyze traffic and troubleshoot connectivity and configuration issues; documented procedures and findings.</li>
+      </ul>
+
+      <h3>
+        <span>Database Management System — Course Project</span>
+        <span class="meta">SQL</span>
+      </h3>
+      <ul>
+        <li>Designed and implemented a relational SQL database with tables, relationships, queries, and data validation rules; tested functionality, corrected data integrity issues, and documented the system.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("print-resume-btn")?.addEventListener("click", () => {
+      window.print();
+    });
+  </script>
+</body>
+</html>
