@@ -19,7 +19,9 @@ CREATE TABLE IF NOT EXISTS documents (
     effective_date TEXT,
     page_offsets_json TEXT NOT NULL,
     text TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    collection TEXT NOT NULL DEFAULT 'default',
+    version INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS chunks (
@@ -34,6 +36,7 @@ CREATE TABLE IF NOT EXISTS chunks (
     index_text TEXT NOT NULL,
     FOREIGN KEY (doc_id) REFERENCES documents(id) ON DELETE CASCADE
 );
+CREATE INDEX IF NOT EXISTS idx_chunks_doc_id ON chunks(doc_id, ordinal);
 
 CREATE TABLE IF NOT EXISTS query_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -48,6 +51,7 @@ CREATE TABLE IF NOT EXISTS query_logs (
     dense_weight REAL NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_query_logs_created_at ON query_logs(created_at DESC);
 """
 
 
@@ -58,24 +62,40 @@ class Storage:
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, timeout=5.0)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA busy_timeout = 5000")
         return conn
 
     def _init_db(self) -> None:
         with self._connect() as conn:
+            if str(self.db_path) != ":memory:":
+                conn.execute("PRAGMA journal_mode = WAL")
             conn.executescript(_SCHEMA)
+            # Safe migrations for pre-existing databases
+            cols = {row["name"] for row in conn.execute("PRAGMA table_info(documents)")}
+            if "collection" not in cols:
+                conn.execute("ALTER TABLE documents ADD COLUMN collection TEXT NOT NULL DEFAULT 'default'")
+            if "version" not in cols:
+                conn.execute("ALTER TABLE documents ADD COLUMN version INTEGER NOT NULL DEFAULT 1")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_documents_collection ON documents(collection)")
 
     def save_document(self, doc: Document, chunks: list[Chunk]) -> Document:
         created_at = doc.created_at or datetime.now(timezone.utc).isoformat()
         doc.created_at = created_at
         with self._connect() as conn:
+            prev = conn.execute(
+                "SELECT MAX(version) AS v FROM documents WHERE filename = ? AND id != ?",
+                (doc.filename, doc.id),
+            ).fetchone()
+            if prev and prev["v"] is not None:
+                doc.version = int(prev["v"]) + 1
             conn.execute(
                 """
                 INSERT OR REPLACE INTO documents
-                (id, title, filename, effective_date, page_offsets_json, text, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                (id, title, filename, effective_date, page_offsets_json, text, created_at, collection, version)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     doc.id,
@@ -85,6 +105,8 @@ class Storage:
                     json.dumps(doc.page_offsets),
                     doc.text,
                     created_at,
+                    doc.collection,
+                    doc.version,
                 ),
             )
             conn.execute("DELETE FROM chunks WHERE doc_id = ?", (doc.id,))
@@ -129,6 +151,8 @@ class Storage:
                     page_offsets=json.loads(row["page_offsets_json"]),
                     text=row["text"],
                     created_at=row["created_at"],
+                    collection=row["collection"] if "collection" in row.keys() else "default",
+                    version=int(row["version"]) if "version" in row.keys() else 1,
                 )
             for row in conn.execute("SELECT * FROM chunks ORDER BY doc_id, ordinal"):
                 spans = [Span(s[0], s[1]) for s in json.loads(row["sentences_json"])]

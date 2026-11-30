@@ -1,7 +1,9 @@
 "use client";
 
-import { Activity, Clock, Database, Layers, RefreshCw } from "lucide-react";
-import type { AnalyticsResponse, QueryResponse } from "@/lib/types";
+import { Activity, Clock, Database, FlaskConical, Layers, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { api } from "@/lib/api";
+import type { AnalyticsResponse, BenchmarkReport, QueryResponse } from "@/lib/types";
 
 interface AnalyticsPanelProps {
   analytics: AnalyticsResponse | null;
@@ -10,6 +12,18 @@ interface AnalyticsPanelProps {
 }
 
 export function AnalyticsPanel({ analytics, lastQuery, onRefresh }: AnalyticsPanelProps) {
+  const [benchmark, setBenchmark] = useState<BenchmarkReport | null>(null);
+  const [runningBench, setRunningBench] = useState(false);
+
+  const runEval = async () => {
+    setRunningBench(true);
+    try {
+      const report = await api.benchmark();
+      setBenchmark(report);
+    } finally {
+      setRunningBench(false);
+    }
+  };
   if (!analytics) {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-xs text-[var(--text-muted)]">
@@ -125,6 +139,58 @@ export function AnalyticsPanel({ analytics, lastQuery, onRefresh }: AnalyticsPan
           </div>
         </div>
       )}
+
+      {/* Evaluation Benchmark */}
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+              <FlaskConical className="h-3.5 w-3.5" /> Retrieval &amp; Grounding Evaluation Benchmark
+            </h4>
+            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+              Measures Recall@3, MRR@5, Citation Accuracy, Hallucination Rate, and Conflict Recall across 4 retrieval modes.
+            </p>
+          </div>
+          <button
+            onClick={runEval}
+            disabled={runningBench}
+            className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-fg)] disabled:opacity-50"
+          >
+            {runningBench ? "Evaluating..." : "Run Live Benchmark"}
+          </button>
+        </div>
+
+        {benchmark && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left font-mono text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border)] text-[11px] text-[var(--text-muted)]">
+                  <th className="py-2 pr-3">Configuration</th>
+                  <th className="py-2 pr-3">Recall@3</th>
+                  <th className="py-2 pr-3">MRR@5</th>
+                  <th className="py-2 pr-3">Citation Acc</th>
+                  <th className="py-2 pr-3">Hallucination</th>
+                  <th className="py-2 pr-3">Conflict Recall</th>
+                  <th className="py-2">Avg Latency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {benchmark.configurations.map((c) => (
+                  <tr key={c.id} className="border-b border-[var(--border)]/60">
+                    <td className="py-2 pr-3 font-sans font-medium">{c.label}</td>
+                    <td className="py-2 pr-3">{(c.recall_at_3 * 100).toFixed(1)}%</td>
+                    <td className="py-2 pr-3">{c.mrr_at_5.toFixed(3)}</td>
+                    <td className="py-2 pr-3">{(c.citation_accuracy * 100).toFixed(1)}%</td>
+                    <td className="py-2 pr-3">{(c.hallucination_rate * 100).toFixed(1)}%</td>
+                    <td className="py-2 pr-3">{(c.conflict_recall * 100).toFixed(1)}%</td>
+                    <td className="py-2">{c.avg_latency_ms} ms</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       {/* Recent Queries Log */}
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">

@@ -3,10 +3,23 @@ export interface DocumentSummary {
   title: string;
   filename: string;
   effective_date: string | null;
+  collection: string;
+  version: number;
   page_count: number;
   word_count: number;
   chunk_count: number;
   created_at: string;
+}
+
+export interface DocumentSummaryReport {
+  doc_id: string;
+  title: string;
+  collection: string;
+  version: number;
+  effective_date: string | null;
+  summary_points: { text: string; heading: string; page: number }[];
+  entities: { dates: string[]; codes: string[]; figures: string[] };
+  sections: string[];
 }
 
 export interface DocumentDetail extends DocumentSummary {
@@ -47,7 +60,10 @@ export interface ExhibitItem {
   doc_id: string;
   doc_title: string;
   filename: string;
+  collection?: string;
+  version?: number;
   effective_date: string | null;
+  superseded_by?: string | null;
   page: number;
   heading: string;
   start: number;
@@ -104,7 +120,26 @@ export interface QueryResponse {
     dense_weight: number;
     rrf_k: number;
     embedder: string;
+    cache_hit?: boolean;
+    query_expanded?: boolean;
   };
+}
+
+export interface BenchmarkReport {
+  total_cases: number;
+  answerable_cases: number;
+  unanswerable_cases: number;
+  conflict_cases: number;
+  configurations: {
+    id: string;
+    label: string;
+    recall_at_3: number;
+    mrr_at_5: number;
+    citation_accuracy: number;
+    hallucination_rate: number;
+    conflict_recall: number;
+    avg_latency_ms: number;
+  }[];
 }
 
 export interface CompareResponse {

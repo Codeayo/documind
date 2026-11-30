@@ -8,8 +8,9 @@ cross-document conflict detection, and document comparison.
 from __future__ import annotations
 
 import re
+import threading
 import time
-from dataclasses import asdict
+from collections import OrderedDict
 from pathlib import Path
 
 from . import llm
@@ -26,7 +27,7 @@ from .grounding import (
     weighted_jaccard,
     weighted_recall,
 )
-from .text import clean_sentence, content_terms, split_sentences
+from .text import clean_sentence, content_terms, expand_query, extract_entities, split_sentences
 
 _CITATION_RE = re.compile(r"\[([A-Z])\]")
 _LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -43,6 +44,9 @@ class DocuMindEngine:
         from .storage import Storage
 
         self.storage = Storage(db_path)
+        self._lock = threading.RLock()
+        self._query_cache: OrderedDict[tuple, dict] = OrderedDict()
+        self._cache_max = 128
         self.docs: dict[str, Document] = {}
         self.chunks: list[Chunk] = []
         self.bm25 = BM25Index()
@@ -50,39 +54,84 @@ class DocuMindEngine:
         self._reload_and_index()
 
     def _reload_and_index(self) -> None:
-        self.docs, self.chunks = self.storage.load_all()
-        texts = [c.index_text for c in self.chunks]
-        self.bm25 = BM25Index().fit(texts)
-        self.dense = DenseIndex().fit(texts)
+        with self._lock:
+            self.docs, self.chunks = self.storage.load_all()
+            texts = [c.index_text for c in self.chunks]
+            self.bm25 = BM25Index().fit(texts)
+            self.dense = DenseIndex().fit(texts)
+            self._query_cache.clear()
 
     # ------------------------------------------------------------------ #
     # Document management
     # ------------------------------------------------------------------ #
 
-    def ingest_bytes(self, data: bytes, filename: str) -> dict:
+    def ingest_bytes(self, data: bytes, filename: str, *, collection: str = "default") -> dict:
         if not data or not data.strip():
             raise ValueError("Uploaded file is empty.")
-        doc = load_bytes(data, filename)
+        doc = load_bytes(data, filename, collection=collection)
         if not doc.text.strip():
             raise ValueError("Document contains no readable text.")
         chunks = chunk_document(doc)
         if not chunks:
             raise ValueError("Document produced no indexable text chunks.")
-        self.storage.save_document(doc, chunks)
-        self._reload_and_index()
-        return self._doc_summary(doc, len(chunks))
+        with self._lock:
+            self.storage.save_document(doc, chunks)
+            self._reload_and_index()
+            return self._doc_summary(doc, len(chunks))
 
     def delete_document(self, doc_id: str) -> bool:
-        deleted = self.storage.delete_document(doc_id)
-        if deleted:
-            self._reload_and_index()
-        return deleted
+        with self._lock:
+            deleted = self.storage.delete_document(doc_id)
+            if deleted:
+                self._reload_and_index()
+            return deleted
 
-    def list_documents(self) -> list[dict]:
-        counts: dict[str, int] = {}
-        for c in self.chunks:
-            counts[c.doc_id] = counts.get(c.doc_id, 0) + 1
-        return [self._doc_summary(d, counts.get(d.id, 0)) for d in self.docs.values()]
+    def list_documents(self, *, collection: str | None = None) -> list[dict]:
+        with self._lock:
+            counts: dict[str, int] = {}
+            for c in self.chunks:
+                counts[c.doc_id] = counts.get(c.doc_id, 0) + 1
+            docs = self.docs.values()
+            if collection and collection != "all":
+                docs = [d for d in docs if d.collection == collection]
+            return [self._doc_summary(d, counts.get(d.id, 0)) for d in docs]
+
+    def list_collections(self) -> list[str]:
+        with self._lock:
+            return sorted({d.collection for d in self.docs.values()} | {"default"})
+
+    def summarize_document(self, doc_id: str) -> dict | None:
+        with self._lock:
+            doc = self.docs.get(doc_id)
+            if not doc:
+                return None
+            doc_chunks = [c for c in self.chunks if c.doc_id == doc_id]
+            scored: list[tuple[float, int, str, str, int]] = []
+            seen: set[str] = set()
+            for chunk in doc_chunks:
+                for span in chunk.sentences:
+                    sent = clean_sentence(doc.text[span.start : span.end])
+                    if len(sent) < 20 or sent in seen:
+                        continue
+                    seen.add(sent)
+                    terms = content_terms(sent)
+                    idf_score = sum(self.bm25.term_idf(t) for t in terms) / max(len(terms), 1)
+                    scored.append((idf_score, span.start, sent, chunk.heading, doc.page_for(span.start) or 1))
+            top = sorted(sorted(scored, key=lambda x: -x[0])[:4], key=lambda x: x[1])
+            entities = extract_entities(doc.text)
+            sections = list(dict.fromkeys(c.heading for c in doc_chunks if c.heading))
+            return {
+                "doc_id": doc.id,
+                "title": doc.title,
+                "collection": doc.collection,
+                "version": doc.version,
+                "effective_date": doc.effective_date,
+                "summary_points": [
+                    {"text": s, "heading": h, "page": p} for _, _, s, h, p in top
+                ],
+                "entities": entities,
+                "sections": sections,
+            }
 
     def get_document(self, doc_id: str) -> dict | None:
         doc = self.docs.get(doc_id)
@@ -113,6 +162,8 @@ class DocuMindEngine:
             "title": doc.title,
             "filename": doc.filename,
             "effective_date": doc.effective_date,
+            "collection": doc.collection,
+            "version": doc.version,
             "page_count": max(1, len(doc.page_offsets)),
             "word_count": len(doc.text.split()),
             "chunk_count": chunk_count,
@@ -131,193 +182,259 @@ class DocuMindEngine:
         bm25_weight: float = 1.0,
         dense_weight: float = 1.0,
         rrf_k: int = 60,
+        collection: str | None = None,
+        doc_ids: list[str] | None = None,
+        use_expansion: bool = True,
+        use_cache: bool = True,
     ) -> dict:
         t0 = time.perf_counter()
         q = query_text.strip()
         if not q:
             raise ValueError("Query cannot be empty.")
 
-        if not self.chunks:
+        cache_key = (
+            q.lower(),
+            top_k,
+            bm25_weight,
+            dense_weight,
+            rrf_k,
+            collection or "all",
+            tuple(sorted(doc_ids)) if doc_ids else (),
+            use_expansion,
+        )
+        with self._lock:
+            if use_cache and cache_key in self._query_cache:
+                cached = dict(self._query_cache[cache_key])
+                cached["telemetry"] = {
+                    **cached["telemetry"],
+                    "cache_hit": True,
+                    "total_ms": round((time.perf_counter() - t0) * 1000, 2),
+                }
+                self._query_cache.move_to_end(cache_key)
+                return cached
+
+            allowed_doc_ids: set[str] | None = None
+            if doc_ids:
+                allowed_doc_ids = set(doc_ids)
+            elif collection and collection != "all":
+                allowed_doc_ids = {d.id for d in self.docs.values() if d.collection == collection}
+
+            active_docs_count = (
+                len(allowed_doc_ids & set(self.docs.keys()))
+                if allowed_doc_ids is not None
+                else len(self.docs)
+            )
+
+            if not self.chunks or active_docs_count == 0:
+                total_ms = (time.perf_counter() - t0) * 1000
+                return {
+                    "query": q,
+                    "expanded_query": q,
+                    "mode": "extractive",
+                    "model": None,
+                    "answer": "No documents match the selected scope. Upload PDF, DOCX, Markdown, or TXT files to begin.",
+                    "verdict": "insufficient_evidence",
+                    "claims": [],
+                    "exhibits": [],
+                    "conflicts": [],
+                    "telemetry": {
+                        "total_ms": round(total_ms, 2),
+                        "retrieval_ms": 0.0,
+                        "docs_searched": active_docs_count,
+                        "chunks_retrieved": 0,
+                        "bm25_weight": bm25_weight,
+                        "dense_weight": dense_weight,
+                        "rrf_k": rrf_k,
+                        "embedder": self.dense.embedder.name,
+                        "cache_hit": False,
+                        "query_expanded": False,
+                    },
+                }
+
+            t_ret0 = time.perf_counter()
+            search_query = expand_query(q) if use_expansion else q
+            pool = max(top_k * 6, 36)
+            bm25_hits = self.bm25.search(search_query, k=pool) if bm25_weight > 0 else []
+            dense_hits = self.dense.search(search_query, k=pool) if dense_weight > 0 else []
+            if allowed_doc_ids is not None:
+                bm25_hits = [(idx, sc) for idx, sc in bm25_hits if self.chunks[idx].doc_id in allowed_doc_ids]
+                dense_hits = [(idx, sc) for idx, sc in dense_hits if self.chunks[idx].doc_id in allowed_doc_ids]
+
+            fused: list[FusedHit] = reciprocal_rank_fusion(
+                {"bm25": bm25_hits, "dense": dense_hits},
+                k=rrf_k,
+                weights={"bm25": bm25_weight, "dense": dense_weight},
+            )[:top_k]
+            retrieval_ms = (time.perf_counter() - t_ret0) * 1000
+
+            exhibits: list[dict] = []
+            exhibit_map: dict[str, dict] = {}
+            chunk_by_label: dict[str, Chunk] = {}
+
+            for i, hit in enumerate(fused):
+                chunk = self.chunks[hit.index]
+                doc = self.docs[chunk.doc_id]
+                label = _label_for(i)
+                b_rank = hit.ranks.get("bm25")
+                d_rank = hit.ranks.get("dense")
+                if b_rank is not None and d_rank is not None:
+                    primary = "both"
+                elif b_rank is not None:
+                    primary = "bm25"
+                else:
+                    primary = "dense"
+
+                item = {
+                    "label": label,
+                    "chunk_id": chunk.id,
+                    "doc_id": doc.id,
+                    "doc_title": doc.title,
+                    "filename": doc.filename,
+                    "collection": doc.collection,
+                    "version": doc.version,
+                    "effective_date": doc.effective_date,
+                    "superseded_by": None,
+                    "page": doc.page_for(chunk.start) or 1,
+                    "heading": chunk.heading,
+                    "start": chunk.start,
+                    "end": chunk.end,
+                    "text": chunk.text,
+                    "rrf_score": round(hit.score, 5),
+                    "bm25_rank": b_rank,
+                    "bm25_score": round(hit.raw["bm25"], 4) if hit.raw.get("bm25") is not None else None,
+                    "dense_rank": d_rank,
+                    "dense_score": round(hit.raw["dense"], 4) if hit.raw.get("dense") is not None else None,
+                    "bm25_contribution": round(hit.contributions.get("bm25", 0.0), 5),
+                    "dense_contribution": round(hit.contributions.get("dense", 0.0), 5),
+                    "primary_source": primary,
+                }
+                exhibits.append(item)
+                exhibit_map[label] = item
+                chunk_by_label[label] = chunk
+
+            # Generate answer (LLM if configured, otherwise deterministic extractive)
+            mode = "extractive"
+            model_name: str | None = None
+            answer_text = ""
+
+            if llm.configured_provider() is not None:
+                try:
+                    prompt = self._build_llm_prompt(q, exhibits)
+                    answer_text, model_name = llm.generate(prompt)
+                    mode = "llm"
+                except llm.LLMError:
+                    answer_text = ""
+
+            if not answer_text:
+                answer_text = self._extractive_answer(search_query, exhibits, chunk_by_label)
+                mode = "extractive"
+
+            # EvidenceTrace: verify every claim in the answer against its cited exhibits
+            claims, verdict = self._verify_answer(answer_text, exhibit_map)
+
+            # Cross-document conflict detection across retrieved chunks
+            ev_sentences: list[EvidenceSentence] = []
+            for ex in exhibits:
+                chunk = chunk_by_label[ex["label"]]
+                doc = self.docs[chunk.doc_id]
+                for span in chunk.sentences:
+                    ev_sentences.append(
+                        EvidenceSentence(
+                            text=clean_sentence(doc.text[span.start : span.end]),
+                            doc_id=doc.id,
+                            doc_title=doc.title,
+                            start=span.start,
+                            end=span.end,
+                            effective_date=doc.effective_date,
+                            chunk_index=chunk.ordinal,
+                            heading=chunk.heading,
+                        )
+                    )
+            conflicts_raw = detect_conflicts(
+                ev_sentences, self.bm25.term_idf, focus_terms=topical_terms(search_query)
+            )
+            superseded_map: dict[str, str] = {}
+            conflicts = []
+            for c in conflicts_raw:
+                if c.newer == "a":
+                    superseded_map[c.b.doc_id] = f"{c.a.doc_title} ({c.a.effective_date})"
+                elif c.newer == "b":
+                    superseded_map[c.a.doc_id] = f"{c.b.doc_title} ({c.b.effective_date})"
+                conflicts.append(
+                    {
+                        "topic": c.topic,
+                        "unit": c.unit,
+                        "a_values": c.a_values,
+                        "b_values": c.b_values,
+                        "similarity": c.similarity,
+                        "newer": c.newer,
+                        "resolution": c.resolution,
+                        "a": {
+                            "doc_id": c.a.doc_id,
+                            "doc_title": c.a.doc_title,
+                            "effective_date": c.a.effective_date,
+                            "page": self.docs[c.a.doc_id].page_for(c.a.start) or 1,
+                            "start": c.a.start,
+                            "end": c.a.end,
+                            "text": c.a.text,
+                        },
+                        "b": {
+                            "doc_id": c.b.doc_id,
+                            "doc_title": c.b.doc_title,
+                            "effective_date": c.b.effective_date,
+                            "page": self.docs[c.b.doc_id].page_for(c.b.start) or 1,
+                            "start": c.b.start,
+                            "end": c.b.end,
+                            "text": c.b.text,
+                        },
+                    }
+                )
+
+            for ex in exhibits:
+                if ex["doc_id"] in superseded_map:
+                    ex["superseded_by"] = superseded_map[ex["doc_id"]]
+
             total_ms = (time.perf_counter() - t0) * 1000
-            return {
+            self.storage.log_query(
+                query=q,
+                mode=mode,
+                total_ms=total_ms,
+                retrieval_ms=retrieval_ms,
+                docs_searched=active_docs_count,
+                chunks_retrieved=len(exhibits),
+                verdict=verdict,
+                bm25_weight=bm25_weight,
+                dense_weight=dense_weight,
+            )
+
+            result = {
                 "query": q,
-                "mode": "extractive",
-                "model": None,
-                "answer": "No documents are indexed yet. Upload Markdown, TXT, or PDF files to begin.",
-                "verdict": "insufficient_evidence",
-                "claims": [],
-                "exhibits": [],
-                "conflicts": [],
+                "expanded_query": search_query,
+                "mode": mode,
+                "model": model_name,
+                "answer": answer_text,
+                "verdict": verdict,
+                "claims": claims,
+                "exhibits": exhibits,
+                "conflicts": conflicts,
                 "telemetry": {
                     "total_ms": round(total_ms, 2),
-                    "retrieval_ms": 0.0,
-                    "docs_searched": 0,
-                    "chunks_retrieved": 0,
+                    "retrieval_ms": round(retrieval_ms, 2),
+                    "docs_searched": active_docs_count,
+                    "chunks_retrieved": len(exhibits),
                     "bm25_weight": bm25_weight,
                     "dense_weight": dense_weight,
                     "rrf_k": rrf_k,
                     "embedder": self.dense.embedder.name,
+                    "cache_hit": False,
+                    "query_expanded": search_query != q,
                 },
             }
-
-        t_ret0 = time.perf_counter()
-        pool = max(top_k * 4, 24)
-        bm25_hits = self.bm25.search(q, k=pool) if bm25_weight > 0 else []
-        dense_hits = self.dense.search(q, k=pool) if dense_weight > 0 else []
-        fused: list[FusedHit] = reciprocal_rank_fusion(
-            {"bm25": bm25_hits, "dense": dense_hits},
-            k=rrf_k,
-            weights={"bm25": bm25_weight, "dense": dense_weight},
-        )[:top_k]
-        retrieval_ms = (time.perf_counter() - t_ret0) * 1000
-
-        exhibits: list[dict] = []
-        exhibit_map: dict[str, dict] = {}
-        chunk_by_label: dict[str, Chunk] = {}
-
-        for i, hit in enumerate(fused):
-            chunk = self.chunks[hit.index]
-            doc = self.docs[chunk.doc_id]
-            label = _label_for(i)
-            b_rank = hit.ranks.get("bm25")
-            d_rank = hit.ranks.get("dense")
-            if b_rank is not None and d_rank is not None:
-                primary = "both"
-            elif b_rank is not None:
-                primary = "bm25"
-            else:
-                primary = "dense"
-
-            item = {
-                "label": label,
-                "chunk_id": chunk.id,
-                "doc_id": doc.id,
-                "doc_title": doc.title,
-                "filename": doc.filename,
-                "effective_date": doc.effective_date,
-                "page": doc.page_for(chunk.start) or 1,
-                "heading": chunk.heading,
-                "start": chunk.start,
-                "end": chunk.end,
-                "text": chunk.text,
-                "rrf_score": round(hit.score, 5),
-                "bm25_rank": b_rank,
-                "bm25_score": round(hit.raw["bm25"], 4) if hit.raw.get("bm25") is not None else None,
-                "dense_rank": d_rank,
-                "dense_score": round(hit.raw["dense"], 4) if hit.raw.get("dense") is not None else None,
-                "bm25_contribution": round(hit.contributions.get("bm25", 0.0), 5),
-                "dense_contribution": round(hit.contributions.get("dense", 0.0), 5),
-                "primary_source": primary,
-            }
-            exhibits.append(item)
-            exhibit_map[label] = item
-            chunk_by_label[label] = chunk
-
-        # Generate answer (LLM if configured, otherwise deterministic extractive)
-        mode = "extractive"
-        model_name: str | None = None
-        answer_text = ""
-
-        if llm.configured_provider() is not None:
-            try:
-                prompt = self._build_llm_prompt(q, exhibits)
-                answer_text, model_name = llm.generate(prompt)
-                mode = "llm"
-            except llm.LLMError:
-                answer_text = ""
-
-        if not answer_text:
-            answer_text = self._extractive_answer(q, exhibits, chunk_by_label)
-            mode = "extractive"
-
-        # EvidenceTrace: verify every claim in the answer against its cited exhibits
-        claims, verdict = self._verify_answer(answer_text, exhibit_map)
-
-        # Cross-document conflict detection across retrieved chunks
-        ev_sentences: list[EvidenceSentence] = []
-        for ex in exhibits:
-            chunk = chunk_by_label[ex["label"]]
-            doc = self.docs[chunk.doc_id]
-            for span in chunk.sentences:
-                ev_sentences.append(
-                    EvidenceSentence(
-                        text=clean_sentence(doc.text[span.start : span.end]),
-                        doc_id=doc.id,
-                        doc_title=doc.title,
-                        start=span.start,
-                        end=span.end,
-                        effective_date=doc.effective_date,
-                        chunk_index=chunk.ordinal,
-                        heading=chunk.heading,
-                    )
-                )
-        conflicts_raw = detect_conflicts(
-            ev_sentences, self.bm25.term_idf, focus_terms=topical_terms(q)
-        )
-        conflicts = [
-            {
-                "topic": c.topic,
-                "unit": c.unit,
-                "a_values": c.a_values,
-                "b_values": c.b_values,
-                "similarity": c.similarity,
-                "newer": c.newer,
-                "resolution": c.resolution,
-                "a": {
-                    "doc_id": c.a.doc_id,
-                    "doc_title": c.a.doc_title,
-                    "effective_date": c.a.effective_date,
-                    "page": self.docs[c.a.doc_id].page_for(c.a.start) or 1,
-                    "start": c.a.start,
-                    "end": c.a.end,
-                    "text": c.a.text,
-                },
-                "b": {
-                    "doc_id": c.b.doc_id,
-                    "doc_title": c.b.doc_title,
-                    "effective_date": c.b.effective_date,
-                    "page": self.docs[c.b.doc_id].page_for(c.b.start) or 1,
-                    "start": c.b.start,
-                    "end": c.b.end,
-                    "text": c.b.text,
-                },
-            }
-            for c in conflicts_raw
-        ]
-
-        total_ms = (time.perf_counter() - t0) * 1000
-        self.storage.log_query(
-            query=q,
-            mode=mode,
-            total_ms=total_ms,
-            retrieval_ms=retrieval_ms,
-            docs_searched=len(self.docs),
-            chunks_retrieved=len(exhibits),
-            verdict=verdict,
-            bm25_weight=bm25_weight,
-            dense_weight=dense_weight,
-        )
-
-        return {
-            "query": q,
-            "mode": mode,
-            "model": model_name,
-            "answer": answer_text,
-            "verdict": verdict,
-            "claims": claims,
-            "exhibits": exhibits,
-            "conflicts": conflicts,
-            "telemetry": {
-                "total_ms": round(total_ms, 2),
-                "retrieval_ms": round(retrieval_ms, 2),
-                "docs_searched": len(self.docs),
-                "chunks_retrieved": len(exhibits),
-                "bm25_weight": bm25_weight,
-                "dense_weight": dense_weight,
-                "rrf_k": rrf_k,
-                "embedder": self.dense.embedder.name,
-            },
-        }
+            if use_cache:
+                self._query_cache[cache_key] = result
+                if len(self._query_cache) > self._cache_max:
+                    self._query_cache.popitem(last=False)
+            return result
 
     def _build_llm_prompt(self, query: str, exhibits: list[dict]) -> str:
         blocks = []
@@ -357,18 +474,20 @@ class DocuMindEngine:
         chosen = candidates[:3]
         lines = []
         for _, sent, label in chosen:
-            if not sent.endswith((".", "!", "?")):
-                sent += "."
-            lines.append(f"{sent} [{label}]")
+            sent = sent.rstrip(".!?")
+            lines.append(f"{sent} [{label}].")
         return " ".join(lines)
 
     def _verify_answer(self, answer: str, exhibit_map: dict[str, dict]) -> tuple[list[dict], str]:
         if answer.strip() == "INSUFFICIENT_EVIDENCE":
             return [], "insufficient_evidence"
 
+        # Normalize "Sentence. [A]" -> "Sentence [A]." so citations stay attached to their sentence.
+        normalized = re.sub(r"([.!?])\s+((?:\[[A-Z]\])+)", r" \2\1", answer)
+
         claims: list[dict] = []
-        for span in split_sentences(answer):
-            raw_sent = answer[span.start : span.end].strip()
+        for span in split_sentences(normalized):
+            raw_sent = normalized[span.start : span.end].strip()
             if not raw_sent:
                 continue
             cited_labels = list(dict.fromkeys(_CITATION_RE.findall(raw_sent)))

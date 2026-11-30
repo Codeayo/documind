@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
-from .text import Quantity, content_terms, extract_quantities
+from .text import Quantity, content_terms, extract_quantities, normalize_quantity
 
 IdfFn = Callable[[str], float]
 
@@ -58,18 +58,20 @@ class NumericCheck:
 
 def compare_quantities(claim: Iterable[Quantity], evidence: Iterable[Quantity]) -> NumericCheck:
     check = NumericCheck()
-    by_unit: dict[str, list[Quantity]] = {}
+    by_unit: dict[str, list[tuple[float, Quantity]]] = {}
     for q in evidence:
-        by_unit.setdefault(q.unit, []).append(q)
+        val, base_unit = normalize_quantity(q)
+        by_unit.setdefault(base_unit, []).append((val, q))
     for cq in claim:
-        same_unit = by_unit.get(cq.unit, [])
+        cval, base_unit = normalize_quantity(cq)
+        same_unit = by_unit.get(base_unit, [])
         if not same_unit:
             continue
-        hit = next((eq for eq in same_unit if abs(eq.value - cq.value) < 1e-9), None)
+        hit = next((eq for eval_, eq in same_unit if abs(eval_ - cval) < 1e-6), None)
         if hit:
             check.matched.append(cq.text)
         else:
-            check.mismatched.append((cq.text, same_unit[0].text))
+            check.mismatched.append((cq.text, same_unit[0][1].text))
     return check
 
 
@@ -198,22 +200,25 @@ def detect_conflicts(
             sim = weighted_jaccard(ta, tb, idf)
             if sim < min_similarity:
                 continue
-            units_a = {q.unit for q in qa}
-            for unit in units_a & {q.unit for q in qb}:
-                va = {q.value for q in qa if q.unit == unit}
-                vb = {q.value for q in qb if q.unit == unit}
-                if va & vb:
-                    continue  # they agree on at least one figure
+            norm_a = [(normalize_quantity(q), q) for q in qa]
+            norm_b = [(normalize_quantity(q), q) for q in qb]
+            units_a = {u for (_, u), _ in norm_a}
+            for base_unit in units_a & {u for (_, u), _ in norm_b}:
+                va = {v for (v, u), _ in norm_a if u == base_unit}
+                vb = {v for (v, u), _ in norm_b if u == base_unit}
+                if any(abs(a - b) < 1e-6 for a in va for b in vb):
+                    continue  # they agree on at least one figure (even across converted units)
                 newer = None
                 if sa.effective_date and sb.effective_date and sa.effective_date != sb.effective_date:
                     newer = "a" if sa.effective_date > sb.effective_date else "b"
+                display_unit = next((q.unit for (_, u), q in norm_a if u == base_unit), base_unit)
                 found.append(Conflict(
                     topic=_topic_label(sa.text, sb.text, ta & tb, idf),
-                    unit=unit,
+                    unit=display_unit,
                     a=sa,
                     b=sb,
-                    a_values=[q.text for q in qa if q.unit == unit],
-                    b_values=[q.text for q in qb if q.unit == unit],
+                    a_values=[q.text for (_, u), q in norm_a if u == base_unit],
+                    b_values=[q.text for (_, u), q in norm_b if u == base_unit],
                     similarity=round(sim, 3),
                     newer=newer,
                 ))

@@ -247,3 +247,75 @@ def extract_quantities(text: str) -> list[Quantity]:
     for q in found:
         unique.setdefault((q.value, q.unit), q)
     return list(unique.values())
+
+
+# --------------------------------------------------------------------------- #
+# Unit normalization, query expansion, and structured entity extraction
+# --------------------------------------------------------------------------- #
+
+_UNIT_CONVERSIONS: dict[str, tuple[str, float]] = {
+    "ms": ("second", 0.001),
+    "second": ("second", 1.0),
+    "minute": ("second", 60.0),
+    "hour": ("second", 3600.0),
+    "day": ("second", 86400.0),
+    "week": ("second", 604800.0),
+    "mb": ("mb", 1.0),
+    "gb": ("mb", 1024.0),
+    "tb": ("mb", 1024.0 * 1024.0),
+}
+
+
+def normalize_quantity(q: Quantity) -> tuple[float, str]:
+    """Convert compatible time/storage units to a canonical base unit."""
+    conv = _UNIT_CONVERSIONS.get(q.unit)
+    if not conv:
+        return q.value, q.unit
+    base_unit, factor = conv
+    return q.value * factor, base_unit
+
+
+_SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("outage", "downtime", "incident", "disruption", "sev-1"),
+    ("uptime", "availability", "sla", "reliability"),
+    ("acknowledge", "respond", "response", "triage"),
+    ("expire", "expiration", "ttl", "lifetime", "invalid"),
+    ("encrypt", "encryption", "cipher", "aes", "aes-256-gcm", "tls"),
+    ("retry", "retries", "attempt", "attempts", "backoff"),
+    ("limit", "maximum", "max", "cap", "quota", "threshold"),
+    ("token", "jwt", "session", "credential", "auth", "authentication"),
+    ("rebuild", "reindex", "resync", "desynchronization", "sync"),
+    ("upload", "ingest", "ingestion", "import"),
+)
+
+_SYNONYM_MAP: dict[str, tuple[str, ...]] = {}
+for _group in _SYNONYM_GROUPS:
+    _stemmed = tuple(dict.fromkeys(stem(w) for w in _group))
+    for _w in _group:
+        _SYNONYM_MAP[stem(_w)] = _stemmed
+
+
+def expand_query(query: str) -> str:
+    """Append domain synonyms for query terms so paraphrased questions match."""
+    tokens = tokenize(query, expand_compounds=False)
+    extras: list[str] = []
+    seen = set(tokens)
+    for tok in tokens:
+        for syn in _SYNONYM_MAP.get(tok, ()):
+            if syn not in seen:
+                seen.add(syn)
+                extras.append(syn)
+    return f"{query} {' '.join(extras)}" if extras else query
+
+
+_ISO_DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+_CODE_ID_RE = re.compile(r"\b[A-Z]{2,6}-\d{2,6}\b")
+
+
+def extract_entities(text: str) -> dict[str, list[str]]:
+    """Extract structured dates, error/policy codes, and key figures."""
+    dates = sorted(set(_ISO_DATE_RE.findall(text)))
+    codes = sorted(set(_CODE_ID_RE.findall(text)))
+    figures = list(dict.fromkeys(q.text for q in extract_quantities(text)))[:15]
+    return {"dates": dates, "codes": codes, "figures": figures}
+

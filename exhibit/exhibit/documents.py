@@ -15,6 +15,8 @@ from __future__ import annotations
 import hashlib
 import io
 import re
+import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -24,7 +26,7 @@ _INLINE_DATE_RE = re.compile(
     r"(?:effective|last updated|updated|published|date)\s*(?:date)?\s*[:\-]?\s*\**\s*(\d{4}-\d{2}-\d{2})",
     re.I,
 )
-SUPPORTED_SUFFIXES = (".md", ".markdown", ".txt", ".pdf")
+SUPPORTED_SUFFIXES = (".md", ".markdown", ".txt", ".pdf", ".docx")
 
 
 @dataclass
@@ -36,6 +38,8 @@ class Document:
     effective_date: str | None = None  # ISO yyyy-mm-dd
     page_offsets: list[int] = field(default_factory=list)  # PDF: char offset where each page starts
     created_at: str = ""
+    collection: str = "default"
+    version: int = 1
 
     def page_for(self, offset: int) -> int | None:
         """1-based page number containing ``offset`` (PDFs only)."""
@@ -121,17 +125,59 @@ def load_pdf_bytes(data: bytes, filename: str) -> Document:
     return build_document(text, filename, page_offsets=offsets)
 
 
-def load_bytes(data: bytes, filename: str) -> Document:
+def load_docx_bytes(data: bytes, filename: str) -> Document:
+    """Parse .docx Word documents using stdlib zipfile + XML (zero external deps)."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            xml_bytes = zf.read("word/document.xml")
+    except (zipfile.BadZipFile, KeyError) as exc:
+        raise ValueError("Invalid or corrupted DOCX archive.") from exc
+
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError as exc:
+        raise ValueError("Malformed XML inside DOCX document.") from exc
+
+    lines: list[str] = []
+    for para in root.findall(".//w:p", ns):
+        texts = [t.text for t in para.findall(".//w:t", ns) if t.text]
+        line = "".join(texts).strip()
+        if not line:
+            continue
+        pstyle = para.find(".//w:pStyle", ns)
+        style_val = (pstyle.attrib.get(f"{{{ns['w']}}}val", "") if pstyle is not None else "").lower()
+        if style_val.startswith("heading1") or style_val == "title":
+            lines.append(f"# {line}")
+        elif style_val.startswith("heading2"):
+            lines.append(f"## {line}")
+        elif style_val.startswith("heading3"):
+            lines.append(f"### {line}")
+        else:
+            lines.append(line)
+
+    text = "\n\n".join(lines)
+    if not text.strip():
+        raise ValueError("No extractable text found in DOCX file.")
+    return build_document(text, filename)
+
+
+def load_bytes(data: bytes, filename: str, *, collection: str = "default") -> Document:
     suffix = Path(filename).suffix.lower()
     if suffix not in SUPPORTED_SUFFIXES:
         raise ValueError(f"Unsupported file type '{suffix}'. Supported: {', '.join(SUPPORTED_SUFFIXES)}")
     if suffix == ".pdf":
-        return load_pdf_bytes(data, filename)
-    try:
-        raw = data.decode("utf-8")
-    except UnicodeDecodeError:
-        raw = data.decode("latin-1")
-    return build_document(raw, filename)
+        doc = load_pdf_bytes(data, filename)
+    elif suffix == ".docx":
+        doc = load_docx_bytes(data, filename)
+    else:
+        try:
+            raw = data.decode("utf-8")
+        except UnicodeDecodeError:
+            raw = data.decode("latin-1")
+        doc = build_document(raw, filename)
+    doc.collection = (collection or "default").strip().lower() or "default"
+    return doc
 
 
 def load_path(path: str | Path) -> Document:

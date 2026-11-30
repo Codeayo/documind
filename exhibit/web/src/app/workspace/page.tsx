@@ -23,6 +23,7 @@ import type {
   AnalyticsResponse,
   DocumentDetail,
   DocumentSummary,
+  DocumentSummaryReport,
   EvidenceRef,
   ExhibitItem,
   QueryResponse,
@@ -36,6 +37,10 @@ function WorkspaceContent() {
 
   const [tab, setTab] = useState<Tab>(initialTab);
   const [documents, setDocuments] = useState<DocumentSummary[]>([]);
+  const [collections, setCollections] = useState<string[]>(["default"]);
+  const [selectedCollection, setSelectedCollection] = useState<string>("all");
+  const [uploadCollection, setUploadCollection] = useState<string>("default");
+  const [docSummary, setDocSummary] = useState<DocumentSummaryReport | null>(null);
   const [activeDoc, setActiveDoc] = useState<DocumentDetail | null>(null);
   const [highlight, setHighlight] = useState<{
     start: number;
@@ -52,8 +57,9 @@ function WorkspaceContent() {
 
   const refreshDocuments = useCallback(async () => {
     try {
-      const data = await api.listDocuments();
+      const [data, cols] = await Promise.all([api.listDocuments(), api.listCollections()]);
       setDocuments(data.documents);
+      setCollections(cols.collections);
     } catch (err) {
       setBannerError(err instanceof Error ? err.message : "Failed to connect to DocuMind API.");
     }
@@ -115,7 +121,7 @@ function WorkspaceContent() {
     setBannerError(null);
     try {
       for (const file of Array.from(files)) {
-        await api.uploadDocument(file);
+        await api.uploadDocument(file, uploadCollection.trim() || "default");
       }
       await refreshDocuments();
       await refreshAnalytics();
@@ -123,6 +129,15 @@ function WorkspaceContent() {
       setBannerError(err instanceof Error ? err.message : "Upload failed.");
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleSummarize = async (docId: string) => {
+    try {
+      const report = await api.summarizeDocument(docId);
+      setDocSummary(report);
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : "Failed to summarize document.");
     }
   };
 
@@ -236,6 +251,7 @@ function WorkspaceContent() {
               {tab === "research" && (
                 <ResearchPanel
                   hasDocuments={documents.length > 0}
+                  collections={collections}
                   lastResult={lastQuery}
                   onResult={(res) => {
                     setLastQuery(res);
@@ -249,17 +265,24 @@ function WorkspaceContent() {
                 <div className="space-y-4">
                   <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg-subtle)] p-6 text-center">
                     <Upload className="mx-auto mb-2 h-6 w-6 text-[var(--text-muted)]" />
-                    <p className="text-sm font-medium">Upload PDF, Markdown, or TXT documents</p>
+                    <p className="text-sm font-medium">Upload PDF, DOCX, Markdown, or TXT documents</p>
                     <p className="mt-1 text-xs text-[var(--text-muted)]">
-                      Structure-aware chunking preserves headings, page offsets, and effective dates.
+                      Structure-aware chunking preserves headings, page offsets, versions, and effective dates.
                     </p>
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                      <input
+                        type="text"
+                        value={uploadCollection}
+                        onChange={(e) => setUploadCollection(e.target.value)}
+                        placeholder="Collection name"
+                        className="w-36 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs"
+                      />
                       <label className="cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-fg)] hover:opacity-90">
                         {uploading ? "Indexing..." : "Select Files"}
                         <input
                           type="file"
                           multiple
-                          accept=".pdf,.txt,.md,.markdown"
+                          accept=".pdf,.docx,.txt,.md,.markdown"
                           onChange={(e) => handleUploadFiles(e.target.files)}
                           className="hidden"
                         />
@@ -274,13 +297,67 @@ function WorkspaceContent() {
                     </div>
                   </div>
 
+                  {collections.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {["all", ...collections].map((col) => (
+                        <button
+                          key={col}
+                          onClick={() => setSelectedCollection(col)}
+                          className={`rounded-full px-2.5 py-1 font-mono text-[11px] ${
+                            selectedCollection === col
+                              ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                              : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]"
+                          }`}
+                        >
+                          {col === "all" ? "All collections" : col}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {docSummary && (
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold">
+                          Executive Summary &amp; Entities — {docSummary.title} (v{docSummary.version})
+                        </span>
+                        <button onClick={() => setDocSummary(null)} className="font-mono text-[11px] underline">
+                          close
+                        </button>
+                      </div>
+                      <ul className="list-disc space-y-1 pl-4 text-[var(--text-muted)]">
+                        {docSummary.summary_points.map((pt, idx) => (
+                          <li key={idx}>
+                            {pt.text}{" "}
+                            <span className="font-mono text-[10px]">
+                              (p.{pt.page}{pt.heading ? ` · ${pt.heading}` : ""})
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="flex flex-wrap gap-3 pt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                        {docSummary.entities.codes.length > 0 && (
+                          <span>Codes: {docSummary.entities.codes.join(", ")}</span>
+                        )}
+                        {docSummary.entities.dates.length > 0 && (
+                          <span>Dates: {docSummary.entities.dates.join(", ")}</span>
+                        )}
+                        {docSummary.entities.figures.length > 0 && (
+                          <span>Figures: {docSummary.entities.figures.slice(0, 6).join(", ")}</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   {documents.length === 0 ? (
                     <p className="py-6 text-center text-xs text-[var(--text-muted)]">
                       No documents indexed yet.
                     </p>
                   ) : (
                     <div className="space-y-2">
-                      {documents.map((d) => (
+                      {documents
+                        .filter((d) => selectedCollection === "all" || d.collection === selectedCollection)
+                        .map((d) => (
                         <div
                           key={d.id}
                           className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5"
@@ -295,11 +372,16 @@ function WorkspaceContent() {
                                 {d.title}
                               </p>
                               <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                                {d.filename} · {d.page_count}p · {d.chunk_count} chunks ·{" "}
-                                {d.word_count} words
+                                {d.filename} · [{d.collection}] · v{d.version} · {d.page_count}p · {d.chunk_count} chunks
                                 {d.effective_date ? ` · effective ${d.effective_date}` : ""}
                               </p>
                             </div>
+                          </button>
+                          <button
+                            onClick={() => handleSummarize(d.id)}
+                            className="rounded-md border border-[var(--border)] px-2 py-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
+                          >
+                            Summary
                           </button>
                           <button
                             onClick={() => handleDelete(d.id)}

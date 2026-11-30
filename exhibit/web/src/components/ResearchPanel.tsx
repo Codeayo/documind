@@ -17,6 +17,7 @@ import type { ClaimVerification, ConfidenceTier, ExhibitItem, QueryResponse } fr
 
 interface ResearchPanelProps {
   hasDocuments: boolean;
+  collections: string[];
   lastResult: QueryResponse | null;
   onResult: (res: QueryResponse) => void;
   onInspectExhibit: (exhibit: ExhibitItem) => void;
@@ -61,6 +62,7 @@ const TIER_META: Record<
 
 export function ResearchPanel({
   hasDocuments,
+  collections,
   lastResult,
   onResult,
   onInspectExhibit,
@@ -69,6 +71,8 @@ export function ResearchPanel({
   const [bm25Weight, setBm25Weight] = useState(1.0);
   const [denseWeight, setDenseWeight] = useState(1.0);
   const [topK, setTopK] = useState(6);
+  const [collection, setCollection] = useState("all");
+  const [useExpansion, setUseExpansion] = useState(true);
   const [showControls, setShowControls] = useState(false);
   const [expandedClaim, setExpandedClaim] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -85,6 +89,8 @@ export function ResearchPanel({
         top_k: topK,
         bm25_weight: bm25Weight,
         dense_weight: denseWeight,
+        collection: collection === "all" ? undefined : collection,
+        use_expansion: useExpansion,
       });
       onResult(res);
       if (res.exhibits.length > 0) {
@@ -279,6 +285,29 @@ export function ResearchPanel({
                 className="w-full accent-[var(--text)]"
               />
             </label>
+            <label className="space-y-1">
+              <span className="block font-mono text-[11px]">Collection Scope</span>
+              <select
+                value={collection}
+                onChange={(e) => setCollection(e.target.value)}
+                className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs"
+              >
+                <option value="all">All Collections</option>
+                {collections.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 pt-4 font-mono text-[11px]">
+              <input
+                type="checkbox"
+                checked={useExpansion}
+                onChange={(e) => setUseExpansion(e.target.checked)}
+              />
+              Synonym Query Expansion
+            </label>
           </div>
         )}
       </form>
@@ -359,6 +388,8 @@ export function ResearchPanel({
               <span>retrieval: {lastResult.telemetry.retrieval_ms}ms</span>
               <span>docs: {lastResult.telemetry.docs_searched}</span>
               <span>exhibits: {lastResult.telemetry.chunks_retrieved}</span>
+              {lastResult.telemetry.cache_hit && <span className="text-emerald-600 dark:text-emerald-400">cache hit</span>}
+              {lastResult.telemetry.query_expanded && <span>query expanded</span>}
             </div>
           </div>
 
@@ -415,13 +446,20 @@ export function ResearchPanel({
                           p.{ex.page} {ex.heading ? `· ${ex.heading}` : ""}
                         </span>
                       </div>
-                      <span className="rounded-full border border-[var(--border)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
-                        {ex.primary_source === "both"
-                          ? "BM25 + Dense"
-                          : ex.primary_source === "bm25"
-                            ? "BM25"
-                            : "Dense"}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {ex.superseded_by && (
+                          <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-[10px] text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                            Outdated · superseded by {ex.superseded_by}
+                          </span>
+                        )}
+                        <span className="rounded-full border border-[var(--border)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                          {ex.primary_source === "both"
+                            ? "BM25 + Dense"
+                            : ex.primary_source === "bm25"
+                              ? "BM25"
+                              : "Dense"}
+                        </span>
+                      </div>
                     </div>
                     <p className="mt-1.5 line-clamp-2 text-xs text-[var(--text-muted)]">{ex.text}</p>
                     <div className="mt-2 flex flex-wrap gap-3 font-mono text-[10px] text-[var(--text-muted)]">

@@ -1,0 +1,12 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY exhibit ./exhibit
+COPY eval ./eval
+COPY sample_docs ./sample_docs
+
+EXPOSE 8000
+CMD ["uvicorn", "exhibit.api:app", "--host", "0.0.0.0", "--port", "8000"]

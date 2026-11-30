@@ -1,8 +1,10 @@
 import type {
   AnalyticsResponse,
+  BenchmarkReport,
   CompareResponse,
   DocumentDetail,
   DocumentSummary,
+  DocumentSummaryReport,
   QueryResponse,
 } from "./types";
 
@@ -22,11 +24,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  listDocuments: () => request<{ documents: DocumentSummary[] }>("/api/documents"),
+  listCollections: () => request<{ collections: string[] }>("/api/collections"),
+  listDocuments: (collection?: string) =>
+    request<{ documents: DocumentSummary[] }>(
+      collection && collection !== "all"
+        ? `/api/documents?collection=${encodeURIComponent(collection)}`
+        : "/api/documents"
+    ),
   getDocument: (id: string) => request<DocumentDetail>(`/api/documents/${encodeURIComponent(id)}`),
-  uploadDocument: (file: File) => {
+  summarizeDocument: (id: string) =>
+    request<DocumentSummaryReport>(`/api/documents/${encodeURIComponent(id)}/summary`),
+  uploadDocument: (file: File, collection = "default") => {
     const form = new FormData();
     form.append("file", file);
+    form.append("collection", collection);
     return request<{ document: DocumentSummary }>("/api/documents/upload", {
       method: "POST",
       body: form,
@@ -40,6 +51,8 @@ export const api = {
     top_k: number;
     bm25_weight: number;
     dense_weight: number;
+    collection?: string;
+    use_expansion?: boolean;
   }) =>
     request<QueryResponse>("/api/query", {
       method: "POST",
@@ -53,4 +66,5 @@ export const api = {
       body: JSON.stringify({ doc_id_a, doc_id_b }),
     }),
   analytics: () => request<AnalyticsResponse>("/api/analytics"),
+  benchmark: () => request<BenchmarkReport>("/api/eval/benchmark"),
 };

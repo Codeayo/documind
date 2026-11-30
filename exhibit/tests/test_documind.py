@@ -154,3 +154,75 @@ def test_fastapi_endpoints(tmp_path: Path) -> None:
     analytics = client.get("/api/analytics").json()
     assert analytics["total_queries"] == 1
     assert analytics["corpus"]["documents"] == 3
+
+    # Summary & entity extraction endpoint
+    sum_resp = client.get(f"/api/documents/{docs[0]['id']}/summary")
+    assert sum_resp.status_code == 200
+    assert "entities" in sum_resp.json()
+    assert "summary_points" in sum_resp.json()
+
+    # Collection filtering
+    cols = client.get("/api/collections").json()["collections"]
+    assert "runbooks" in cols
+    assert "security" in cols
+    sec_docs = client.get("/api/documents?collection=security").json()["documents"]
+    assert len(sec_docs) == 1
+
+    # Evaluation benchmark endpoint
+    bench_resp = client.get("/api/eval/benchmark")
+    assert bench_resp.status_code == 200
+    assert len(bench_resp.json()["configurations"]) == 4
+
+
+def test_docx_ingestion_cross_unit_grounding_and_cache(tmp_path: Path) -> None:
+    import io
+    import zipfile
+    from exhibit.grounding import compare_quantities
+    from exhibit.text import extract_quantities
+
+    # Cross-unit numeric equivalence & mismatch
+    eq = compare_quantities(extract_quantities("Wait 300 seconds"), extract_quantities("Timeout is 5 minutes"))
+    assert eq.matched == ["300 seconds"]
+    assert not eq.contradicts
+
+    neq = compare_quantities(extract_quantities("Wait 900 seconds"), extract_quantities("Timeout is 5 minutes"))
+    assert neq.contradicts
+
+    # Build a minimal valid .docx in memory
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:body>'
+        '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Cloud Policy</w:t></w:r></w:p>'
+        '<w:p><w:r><w:t>Backups run every 6 hours and retain snapshots for 30 days under code BK-9001.</w:t></w:r></w:p>'
+        '</w:body></w:document>'
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("word/document.xml", xml)
+
+    engine = DocuMindEngine(db_path=tmp_path / "docx.db")
+    summary = engine.ingest_bytes(buf.getvalue(), "cloud-policy.docx", collection="cloud")
+    assert summary["collection"] == "cloud"
+    assert summary["chunk_count"] >= 1
+
+    # Query caching: first call misses cache, second call hits cache
+    r1 = engine.query("What is BK-9001 backup retention?")
+    assert r1["telemetry"]["cache_hit"] is False
+    r2 = engine.query("What is BK-9001 backup retention?")
+    assert r2["telemetry"]["cache_hit"] is True
+
+
+def test_benchmark_shows_zero_hallucinations_and_strong_recall() -> None:
+    from eval.benchmark import run_benchmark
+
+    report = run_benchmark()
+    by_id = {c["id"]: c for c in report["configurations"]}
+    improved = by_id["hybrid_expanded"]
+    baseline = by_id["hybrid_baseline"]
+
+    assert improved["hallucination_rate"] == 0.0
+    assert improved["recall_at_3"] >= baseline["recall_at_3"]
+    assert improved["mrr_at_5"] >= baseline["mrr_at_5"]
+    assert improved["conflict_recall"] == 1.0
+
